@@ -24,8 +24,14 @@ in
     ${lib.optionalString pkgs.stdenv.isLinux "async-backend = epoll"}
 
     # Agents (claude, codex, pi) ring the bell when they finish or need input:
-    # 🔔 in the tab title, a border on the pane, and a Dock bounce
-    bell-features = no-system,no-audio,attention,title,border
+    # 🔔 in the tab title, a border on the pane, and a Dock bounce on macOS.
+    # On Linux, `attention` steals focus from the active window, so leave it out.
+    bell-features = ${
+      if pkgs.stdenv.isDarwin then
+        "no-system,no-audio,attention,title,border"
+      else
+        "no-system,no-audio,title,border"
+    }
     unfocused-split-opacity = 0.85
 
     # Desktop notification when a long command finishes in an unfocused pane
