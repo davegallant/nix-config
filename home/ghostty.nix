@@ -25,17 +25,15 @@ in
 
     # Agents (claude, codex, pi) ring the bell when they finish or need input:
     # 🔔 in the tab title, a border on the pane, and a Dock bounce on macOS.
-    # On Linux, `attention` steals focus from the active window, so leave it out.
+    # On Linux, the bell features steal focus from the active window, so they're off.
     bell-features = ${
-      if pkgs.stdenv.isDarwin then
-        "no-system,no-audio,attention,title,border"
-      else
-        "no-system,no-audio,title,border"
+      if pkgs.stdenv.isDarwin then "no-system,no-audio,attention,title,border" else "no-system,no-audio"
     }
     unfocused-split-opacity = 0.85
 
-    # Desktop notification when a long command finishes in an unfocused pane
-    notify-on-command-finish = unfocused
+    # Desktop notification when a long command finishes in an unfocused pane.
+    # Off on Linux: the notification pulls focus to the window on KDE.
+    notify-on-command-finish = ${if pkgs.stdenv.isDarwin then "unfocused" else "never"}
 
     # Copy Ghostty's terminfo and TERM fallback to SSH hosts, so remotes
     # don't fail with "unknown terminal xterm-ghostty"
