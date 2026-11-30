@@ -25,11 +25,22 @@
                 "/home/dave/.cache"
                 "/home/dave/.local/share/Steam"
                 "/home/dave/.local/share/Trash"
+                "/home/dave/.local/share/baloo"
                 "/home/dave/.local/share/containers"
                 "/home/dave/.local/share/flatpak"
+                "/home/dave/.local/share/lutris"
+                "/home/dave/.local/share/mcpelauncher"
+                "/home/dave/.local/share/umu"
+                "/home/dave/.local/share/vermouth"
+                "/home/dave/.local/state/Heroic"
+                "/home/dave/.npm"
                 "/home/dave/.var"
+                "/home/dave/Downloads/Games"
                 "/home/dave/Games"
+                "/home/dave/Unity/Hub/Editor"
                 "/home/dave/libvirt"
+                "sh:/home/dave/src/**/.venv"
+                "sh:/home/dave/src/**/node_modules"
               ];
             };
           };
