@@ -60,7 +60,6 @@
   "preferredNotifChannel": "ghostty",
   "editorMode": "vim",
   "effortLevel": "high",
-  "model": "claude-opus-5-5",
   "outputStyle": "Concise",
   "hooks": {
     "Notification": [
