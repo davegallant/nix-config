@@ -142,7 +142,7 @@
         set -x DOCKER_DEFAULT_PLATFORM linux/amd64
         set -x EDITOR vim
         # Outranks the model /model saves to settings.json
-        set -x ANTHROPIC_MODEL claude-opus-5-5
+        set -x ANTHROPIC_MODEL ${if hostname == "kratos" then "claude-opus-5-5" else "claude-haiku-5-5"}
         set -x PAGER less
         ${lib.optionalString pkgs.stdenv.isDarwin ''
           set secretive_sock $HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh

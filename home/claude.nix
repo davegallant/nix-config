@@ -7,14 +7,13 @@
 }:
 let
   claude-code = pkgs.callPackage ./claude/package.nix { };
-  # kratos keeps the Opus default; other hosts default to Haiku and show the
-  # 5h/weekly plan usage in the statusline.
+  # Non-kratos hosts show the 5h/weekly plan usage in the statusline.
+  # The per-host model is ANTHROPIC_MODEL in fish.nix.
   isKratos = hostname == "kratos";
   baseSettings = pkgs.writeText "claude-settings.json" (
     builtins.toJSON (
       lib.recursiveUpdate (lib.importJSON ./claude/settings.json) (
         lib.optionalAttrs (!isKratos) {
-          model = "claude-haiku-5-5";
           statusLine.command = "CLAUDE_STATUSLINE_USAGE=1 bash ~/.claude/statusline-command.sh";
         }
       )
