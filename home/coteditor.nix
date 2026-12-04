@@ -736,7 +736,7 @@ in
   # CotEditor is sandboxed and cannot follow symlinks into /nix/store, so copy.
   # home-manager's targets.darwin.defaults would replace the whole domain, so write
   # each key instead.
-  home.activation.coteditor = lib.mkIf pkgs.stdenv.isDarwin (
+  home.activation.coteditor = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p "${appSupport}/Syntaxes" "${appSupport}/Themes" "${scriptsDir}"
       ${lib.concatStrings (

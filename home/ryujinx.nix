@@ -8,7 +8,7 @@ let
   inherit (pkgs) stdenv;
 
   ryujinxRoot =
-    if stdenv.isDarwin then
+    if stdenv.hostPlatform.isDarwin then
       "${config.home.homeDirectory}/Library/Application Support/Ryujinx"
     else
       "${config.home.homeDirectory}/.config/Ryujinx";

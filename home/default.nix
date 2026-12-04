@@ -43,7 +43,7 @@ in
     # instead: gpg-agent's ssh-agent emulation can't add/remove identities on
     # request, which KeePassXC's SSH Agent integration relies on.
     gpg-agent = {
-      enable = stdenv.isLinux;
+      enable = stdenv.hostPlatform.isLinux;
       defaultCacheTtl = 3600;
       pinentry.package = pkgs.pinentry-qt;
     };
@@ -54,7 +54,7 @@ in
   programs = {
     home-manager.enable = true;
 
-    man.enable = stdenv.isLinux;
+    man.enable = stdenv.hostPlatform.isLinux;
 
     direnv = {
       enable = true;
@@ -73,6 +73,8 @@ in
 
     fzf = {
       enable = true;
+      # atuin owns Ctrl-R
+      historyWidget.command = "";
     };
 
     yazi = {

@@ -89,7 +89,7 @@ session to take effect.
 - Use lowercase filenames; prefer single words and `default.nix` for directory entries.
 - Use camelCase for variables and functions; use lowercase Greek-mythology host names.
 - Prefer standard dot-paths and flat dot-notation for simple enables; use nested sets for related options.
-- Use `stdenv.isLinux` directly for Linux-only enables; use `lib.optionals`, `lib.optionalAttrs`, or `lib.optionalString` for conditional values.
+- Use `stdenv.hostPlatform.isLinux` directly for Linux-only enables; use `lib.optionals`, `lib.optionalAttrs`, or `lib.optionalString` for conditional values.
 - Use `pkgs.foo` by default and `unstable.foo` only when newer packages are needed. Use `${lib.getBin pkg}/bin/name` for service binaries and `input.packages.${pkgs.stdenv.hostPlatform.system}.default` for flake inputs.
 - Do not use `assert`; use `lib.mkDefault` for hardware defaults and for shared
   defaults that a host overrides.
