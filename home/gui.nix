@@ -7,7 +7,7 @@
     ./zed.nix
   ];
 
-  config = lib.mkIf pkgs.stdenv.isLinux {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     programs.mangohud = {
       enable = true;
       settings = {

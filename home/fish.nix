@@ -144,7 +144,7 @@
         # Outranks the model /model saves to settings.json
         set -x ANTHROPIC_MODEL ${if hostname == "kratos" then "claude-opus-5-5" else "claude-haiku-5-5"}
         set -x PAGER less
-        ${lib.optionalString pkgs.stdenv.isDarwin ''
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
           set secretive_sock $HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
           if test -S $secretive_sock
             set -x SSH_AUTH_SOCK $secretive_sock

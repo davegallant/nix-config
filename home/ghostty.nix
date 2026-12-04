@@ -18,22 +18,25 @@ in
 {
   xdg.configFile."ghostty/config".text = ''
     command = /run/current-system/sw/bin/fish
-    font-size = ${if pkgs.stdenv.isDarwin then "16" else "12"}
+    font-size = ${if pkgs.stdenv.hostPlatform.isDarwin then "16" else "12"}
     clipboard-trim-trailing-spaces = true
     mouse-hide-while-typing = true
-    ${lib.optionalString pkgs.stdenv.isLinux "async-backend = epoll"}
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "async-backend = epoll"}
 
     # Agents (claude, codex, pi) ring the bell when they finish or need input:
     # 🔔 in the tab title, a border on the pane, and a Dock bounce on macOS.
     # On Linux, the bell features steal focus from the active window, so they're off.
     bell-features = ${
-      if pkgs.stdenv.isDarwin then "no-system,no-audio,attention,title,border" else "no-system,no-audio"
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        "no-system,no-audio,attention,title,border"
+      else
+        "no-system,no-audio"
     }
     unfocused-split-opacity = 0.85
 
     # Desktop notification when a long command finishes in an unfocused pane.
     # Off on Linux: the notification pulls focus to the window on KDE.
-    notify-on-command-finish = ${if pkgs.stdenv.isDarwin then "unfocused" else "never"}
+    notify-on-command-finish = ${if pkgs.stdenv.hostPlatform.isDarwin then "unfocused" else "never"}
 
     # Copy Ghostty's terminfo and TERM fallback to SSH hosts, so remotes
     # don't fail with "unknown terminal xterm-ghostty"
@@ -52,6 +55,6 @@ in
     keybind = global:alt+grave_accent=toggle_quick_terminal
     quick-terminal-size = 75%, 1200px
 
-    ${lib.optionalString pkgs.stdenv.isDarwin darwinConfig}
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin darwinConfig}
   '';
 }

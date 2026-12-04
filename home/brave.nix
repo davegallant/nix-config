@@ -8,7 +8,7 @@ let
   inherit (pkgs) stdenv;
 in
 {
-  config = lib.mkIf stdenv.isLinux {
+  config = lib.mkIf stdenv.hostPlatform.isLinux {
     programs.brave = {
       enable = true;
       package = bravePkgs.brave.overrideAttrs (old: {

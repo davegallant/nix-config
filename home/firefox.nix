@@ -7,7 +7,7 @@ let
   inherit (pkgs) stdenv;
 in
 {
-  config = lib.mkIf stdenv.isLinux {
+  config = lib.mkIf stdenv.hostPlatform.isLinux {
     programs.firefox = {
       enable = true;
 

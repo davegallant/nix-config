@@ -23,7 +23,7 @@
     extraConfig = ''
       set -g default-command "${pkgs.fish}/bin/fish"
 
-      ${lib.optionalString pkgs.stdenv.isLinux ''
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
         # Don't let an SSH-forwarded agent leak into this persistent session:
         # KeePassXC's ssh-agent (home/keepassxc-ssh-agent.nix) should always
         # win inside tmux, even after the forwarding connection dies and

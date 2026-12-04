@@ -7,13 +7,13 @@
 let
   inherit (pkgs) stdenv;
 
-  enableSyncthingAgent = stdenv.isDarwin;
+  enableSyncthingAgent = stdenv.hostPlatform.isDarwin;
 
   romRoot = "${config.home.homeDirectory}/Games/ROMs";
   saveRoot = "${config.home.homeDirectory}/Sync/RetroArch/saves";
   stateRoot = "${config.home.homeDirectory}/Games/RetroArch/states";
   configPath =
-    if stdenv.isDarwin then
+    if stdenv.hostPlatform.isDarwin then
       "${config.home.homeDirectory}/Library/Application Support/RetroArch/config/retroarch.cfg"
     else
       "${config.home.homeDirectory}/.config/retroarch/retroarch.cfg";
