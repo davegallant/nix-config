@@ -6,7 +6,7 @@ base="${FORGEJO_URL:-https://forgejo.davegallant.ca}"
 
 usage() {
   cat <<'EOF'
-Usage: forgejo-ci <command> [args]
+Usage: fj <command> [args]
 
   runs OWNER/REPO [LIMIT]       recent workflow runs (default 10)
   jobs OWNER/REPO RUN_ID        jobs of a run (RUN_ID is the `id` column of `runs`)
@@ -18,7 +18,7 @@ EOF
 }
 
 die() {
-  echo "forgejo-ci: $*" >&2
+  echo "fj: $*" >&2
   exit 1
 }
 
@@ -49,7 +49,7 @@ cmd="${1:-}"
 
 case "$cmd" in
 runs)
-  [ $# -ge 1 ] || die "usage: forgejo-ci runs OWNER/REPO [LIMIT]"
+  [ $# -ge 1 ] || die "usage: fj runs OWNER/REPO [LIMIT]"
   checkRepo "$1"
   limit="${2:-10}"
   checkId "$limit"
@@ -59,7 +59,7 @@ runs)
       | @tsv'
   ;;
 jobs)
-  [ $# -eq 2 ] || die "usage: forgejo-ci jobs OWNER/REPO RUN_ID"
+  [ $# -eq 2 ] || die "usage: fj jobs OWNER/REPO RUN_ID"
   checkRepo "$1"
   checkId "$2"
   get "repos/$1/actions/runs/$2/jobs" |
@@ -68,7 +68,7 @@ jobs)
       | @tsv'
   ;;
 log)
-  [ $# -ge 2 ] || die "usage: forgejo-ci log OWNER/REPO JOB_ID [Q]"
+  [ $# -ge 2 ] || die "usage: fj log OWNER/REPO JOB_ID [Q]"
   checkRepo "$1"
   checkId "$2"
   if [ -n "${3:-}" ]; then
@@ -78,7 +78,7 @@ log)
   fi
   ;;
 api)
-  [ $# -eq 1 ] || die "usage: forgejo-ci api PATH"
+  [ $# -eq 1 ] || die "usage: fj api PATH"
   [[ $1 =~ ^repos/[^:]*$ && $1 != *..* ]] || die "PATH must start with repos/ and contain no '..'"
   get "$1"
   ;;

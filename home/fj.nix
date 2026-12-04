@@ -4,12 +4,12 @@
   # FORGEJO_TOKEN comes from ~/.config/fish/private.fish.
   home.packages = [
     (pkgs.writeShellApplication {
-      name = "forgejo-ci";
+      name = "fj";
       runtimeInputs = [
         pkgs.curl
         pkgs.jq
       ];
-      text = builtins.readFile ./forgejo-ci.sh;
+      text = builtins.readFile ./fj.sh;
     })
   ];
 }
