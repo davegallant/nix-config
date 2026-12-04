@@ -195,6 +195,7 @@ in
       ./instructions/commits.md
       ./instructions/reviews.md
       ./instructions/hop.md
+      ./instructions/forgejo.md
     ];
 
     # Claude-Code-parity prompt templates (/plan, /recap, /security-review,

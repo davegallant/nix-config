@@ -49,6 +49,7 @@ in
   home.file.".claude/rules/voice.md".source = ./instructions/voice.md;
   home.file.".claude/rules/commits.md".source = ./instructions/commits.md;
   home.file.".claude/rules/hop.md".source = ./instructions/hop.md;
+  home.file.".claude/rules/forgejo.md".source = ./instructions/forgejo.md;
 
   home.file.".claude/skills" = {
     source = skills;
@@ -58,7 +59,7 @@ in
   # Keep machine-specific MCP permissions in the untracked private overlay.
   # Merge two JSON files (deep merge, second overrides first) into a target.
   # If the overlay is missing, fall back to the base unchanged. jq's `*`
-  # replaces arrays, so deny and ask lists are concatenated: an overlay can add
+  # replaces arrays, so allow, deny and ask lists are concatenated: an overlay can add
   # rules but never drop the base ones.
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mergeJson() {
@@ -69,6 +70,8 @@ in
         ${lib.getExe pkgs.jq} -s '
           . as [$base, $overlay]
           | ($base * $overlay)
+          | .permissions.allow =
+              (($base.permissions.allow // []) + ($overlay.permissions.allow // []) | unique)
           | .permissions.deny =
               (($base.permissions.deny // []) + ($overlay.permissions.deny // []) | unique)
           | .permissions.ask =

@@ -14,6 +14,7 @@ in
     ./codex.nix
     ./coteditor.nix
     ./fish.nix
+    ./forgejo-ci.nix
     ./ghostty.nix
     ./git.nix
     ./gui.nix

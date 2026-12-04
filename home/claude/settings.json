@@ -5,6 +5,7 @@
   },
   "permissions": {
     "defaultMode": "auto",
+    "allow": ["Bash(forgejo-ci)", "Bash(forgejo-ci *)"],
     "deny": [
       "Bash(git*push*--force*)",
       "Bash(git*push* -f*)",
