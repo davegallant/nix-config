@@ -5,7 +5,7 @@ Nix Flake configuration for NixOS and macOS, with home-manager and nixvim.
 ## Project
 
 - Hosts: `hephaestus` (x86_64-linux), `kratos` and `helios` (aarch64-darwin).
-- Channels: nixpkgs 26.05 stable plus nixpkgs-unstable. Two narrow pins sit beside
+- Channels: nixpkgs 26.11 stable plus nixpkgs-unstable. Two narrow pins sit beside
   them: `nixpkgs-brave` (Brave on Linux) and `nixpkgs-kokoro` (voice stack; the
   reason is in `flake.nix`).
 - Interactive shell: Fish with Starship. Task runner: `just`.
