@@ -135,6 +135,7 @@ in
       ./instructions/commits.md
       ./instructions/reviews.md
       ./instructions/hop.md
+      ./instructions/forgejo.md
     ];
 
     # Codex scans ~/.agents/skills for user-level skills but ignores symlinked
