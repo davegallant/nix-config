@@ -16,7 +16,7 @@
 
   system.defaults.dock = {
     persistent-apps = [
-      "/Applications/ghostty.app"
+      "/Applications/Rex.app"
       "/Applications/Google Chrome.app"
       "/Applications/Obsidian.app"
       "/Applications/Slack.app"
