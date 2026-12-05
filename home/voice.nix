@@ -6,6 +6,7 @@
   lib,
   nixpkgs-kokoro,
   pkgs,
+  unstable,
   ...
 }:
 let
@@ -64,7 +65,7 @@ lib.mkIf (hostname == "kratos") {
     enable = true;
     config = {
       ProgramArguments = [
-        "${lib.getBin pkgs.whisper-cpp}/bin/whisper-server"
+        "${lib.getBin unstable.whisper-cpp}/bin/whisper-server"
         "--model"
         "${whisperModel}"
         "--host"
