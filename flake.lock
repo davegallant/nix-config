@@ -209,11 +209,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791053567,
-        "narHash": "sha256-2UUH6tVa6p9aHuGskN/Y00638bMBZiSVtUamyY0PcLw=",
+        "lastModified": 1796425748,
+        "narHash": "sha256-YsfWtDQtkmkEGYFqnyUOtqQsf3lh1fJ6ip8aTD2h24g=",
         "owner": "davegallant",
         "repo": "pvectl",
-        "rev": "305a79e6967ea290175142c5057c092c1a5bc457",
+        "rev": "c87fea925b2124ec301f64bf5f829a55e0cdc9a9",
         "type": "github"
       },
       "original": {
