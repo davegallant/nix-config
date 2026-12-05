@@ -10,46 +10,42 @@
       enable = true;
       backups = {
         hephaestus = {
-          location = {
-            sourceDirectories = [ "/home/dave" ];
+          settings = {
+            source_directories = [ "/home/dave" ];
             repositories = [
               {
                 path = "/mnt/tank/backups/hephaestus";
                 label = "tank";
               }
             ];
-            extraConfig = {
-              exclude_caches = true;
-              umask = 0022;
-              exclude_patterns = [
-                "/home/dave/.cache"
-                "/home/dave/.local/share/Steam"
-                "/home/dave/.local/share/Trash"
-                "/home/dave/.local/share/baloo"
-                "/home/dave/.local/share/containers"
-                "/home/dave/.local/share/flatpak"
-                "/home/dave/.local/share/lutris"
-                "/home/dave/.local/share/mcpelauncher"
-                "/home/dave/.local/share/umu"
-                "/home/dave/.local/share/vermouth"
-                "/home/dave/.local/state/Heroic"
-                "/home/dave/.npm"
-                "/home/dave/.var"
-                "/home/dave/Downloads/Games"
-                "/home/dave/Games"
-                "/home/dave/Unity/Hub/Editor"
-                "/home/dave/libvirt"
-                "sh:/home/dave/src/**/.venv"
-                "sh:/home/dave/src/**/node_modules"
-              ];
-            };
-          };
-          retention = {
-            keepDaily = 7;
-            keepWeekly = 4;
-            keepMonthly = 6;
-          };
-          hooks.extraConfig = {
+            exclude_caches = true;
+            umask = 0022;
+            exclude_patterns = [
+              "/home/dave/.cache"
+              "/home/dave/.local/share/Steam"
+              "/home/dave/.local/share/Trash"
+              "/home/dave/.local/share/baloo"
+              "/home/dave/.local/share/containers"
+              "/home/dave/.local/share/flatpak"
+              "/home/dave/.local/share/lutris"
+              "/home/dave/.local/share/mcpelauncher"
+              "/home/dave/.local/share/umu"
+              "/home/dave/.local/share/vermouth"
+              "/home/dave/.local/state/Heroic"
+              "/home/dave/.npm"
+              "/home/dave/.var"
+              "/home/dave/Downloads/Games"
+              "/home/dave/Games"
+              "/home/dave/Unity/Hub/Editor"
+              "/home/dave/libvirt"
+              "sh:/home/dave/src/**/.venv"
+              "sh:/home/dave/src/**/node_modules"
+            ];
+            keep_daily = 7;
+            keep_weekly = 4;
+            keep_monthly = 6;
+            # skip consistency checks
+            checks = [ ];
             commands = [
               {
                 after = "repository";
