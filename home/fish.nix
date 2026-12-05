@@ -7,8 +7,34 @@
   vpngate,
   ...
 }:
+let
+  # Palette names map to different shades per terminal theme, so no single
+  # segment style reads well in both; fish swaps configs on macOS appearance.
+  starshipSettings = segment: separator: {
+    add_newline = false;
+    format = "$all$kubernetes$sudo$fill$cmd_duration$time$line_break$jobs$battery$status$container$netns$os$shell$character";
+    fill.symbol = " ";
+    cmd_duration.format = "[ $duration ](${segment})[│](${separator})";
+    time = {
+      disabled = false;
+      time_format = "%I:%M:%S %p";
+      format = "[ $time ](${segment})";
+    };
+    gcloud.disabled = true;
+    nix_shell.disabled = true;
+    kubernetes = {
+      disabled = false;
+      symbol = "☸ ";
+      format = "[$symbol$context]($style) ";
+      style = "bold blue";
+    };
+  };
+in
 {
   xdg.configFile = {
+    "starship-light.toml".source = (pkgs.formats.toml { }).generate "starship-light.toml" (
+      starshipSettings "fg:black bg:white" "fg:bright-black bg:white"
+    );
     # Shadows fish's stock j.fish (an autojump/history completion), which runs
     # `complete -c j -e` and wipes the `j` alias's inherited `just` completions.
     "fish/completions/j.fish".text = "complete -c j -w just\n";
@@ -36,29 +62,7 @@
     starship = {
       enable = true;
       enableFishIntegration = true;
-      settings = {
-        add_newline = false;
-        format = "$all$kubernetes$sudo$fill$cmd_duration$time$line_break$jobs$battery$status$container$netns$os$shell$character";
-        fill.symbol = " ";
-        cmd_duration.format = "[ $duration ](fg:#93a1a1 bg:#4e5758)[│](fg:#eee8d5 bg:#4e5758)";
-        time = {
-          disabled = false;
-          time_format = "%I:%M:%S %p";
-          format = "[ $time ](fg:#93a1a1 bg:#4e5758)";
-        };
-        gcloud = {
-          disabled = true;
-        };
-        nix_shell = {
-          disabled = true;
-        };
-        kubernetes = {
-          disabled = false;
-          symbol = "☸ ";
-          format = "[$symbol$context]($style) ";
-          style = "bold blue";
-        };
-      };
+      settings = starshipSettings "fg:black bg:bright-black" "fg:bright-white bg:bright-black";
     };
 
     fish = {
@@ -150,6 +154,23 @@
             set -x SSH_AUTH_SOCK $secretive_sock
           end
         ''}
+
+        # Pick the starship config matching the terminal's own theme (fish asks
+        # it via OSC 11); if it won't say, fall back to the macOS appearance.
+        function __starship_appearance --on-event fish_prompt
+          set -l theme $fish_terminal_color_theme
+          if test "$theme" != light -a "$theme" != dark
+            set theme dark
+            ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+              defaults read -g AppleInterfaceStyle &>/dev/null; or set theme light
+            ''}
+          end
+          if test $theme = light
+            set -gx STARSHIP_CONFIG $HOME/.config/starship-light.toml
+          else
+            set -e STARSHIP_CONFIG
+          end
+        end
         set -x TERM xterm-256color
 
         set -x PATH $PATH \
