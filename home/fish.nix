@@ -7,34 +7,8 @@
   vpngate,
   ...
 }:
-let
-  # Palette names map to different shades per terminal theme, so no single
-  # segment style reads well in both; fish swaps configs on macOS appearance.
-  starshipSettings = segment: separator: {
-    add_newline = false;
-    format = "$all$kubernetes$sudo$fill$cmd_duration$time$line_break$jobs$battery$status$container$netns$os$shell$character";
-    fill.symbol = " ";
-    cmd_duration.format = "[ $duration ](${segment})[│](${separator})";
-    time = {
-      disabled = false;
-      time_format = "%I:%M:%S %p";
-      format = "[ $time ](${segment})";
-    };
-    gcloud.disabled = true;
-    nix_shell.disabled = true;
-    kubernetes = {
-      disabled = false;
-      symbol = "☸ ";
-      format = "[$symbol$context]($style) ";
-      style = "bold blue";
-    };
-  };
-in
 {
   xdg.configFile = {
-    "starship-light.toml".source = (pkgs.formats.toml { }).generate "starship-light.toml" (
-      starshipSettings "fg:black bg:white" "fg:bright-black bg:white"
-    );
     # Shadows fish's stock j.fish (an autojump/history completion), which runs
     # `complete -c j -e` and wipes the `j` alias's inherited `just` completions.
     "fish/completions/j.fish".text = "complete -c j -w just\n";
@@ -62,7 +36,29 @@ in
     starship = {
       enable = true;
       enableFishIntegration = true;
-      settings = starshipSettings "fg:black bg:bright-black" "fg:bright-white bg:bright-black";
+      settings = {
+        add_newline = false;
+        format = "$all$kubernetes$sudo$fill$cmd_duration$time$line_break$jobs$battery$status$container$netns$os$shell$character";
+        fill.symbol = " ";
+        cmd_duration.format = "[ $duration ](fg:bright-white bg:bright-black)[│](fg:white bg:bright-black)";
+        time = {
+          disabled = false;
+          time_format = "%I:%M:%S %p";
+          format = "[ $time ](fg:bright-white bg:bright-black)";
+        };
+        gcloud = {
+          disabled = true;
+        };
+        nix_shell = {
+          disabled = true;
+        };
+        kubernetes = {
+          disabled = false;
+          symbol = "☸ ";
+          format = "[$symbol$context]($style) ";
+          style = "bold blue";
+        };
+      };
     };
 
     fish = {
@@ -154,25 +150,6 @@ in
             set -x SSH_AUTH_SOCK $secretive_sock
           end
         ''}
-
-        # Terminal theme detection can't be relied on (it arrives after the first
-        # prompt), so choose explicitly with `starship-theme light|dark`. The
-        # choice is a universal variable, so it persists across shells.
-        function starship-theme --argument-names mode
-          if not contains -- "$mode" light dark
-            echo "usage: starship-theme light|dark" >&2
-            return 1
-          end
-          set -U starship_theme $mode
-        end
-        set -q starship_theme; or set -U starship_theme dark
-        function __starship_appearance --on-event fish_prompt
-          if test "$starship_theme" = light
-            set -gx STARSHIP_CONFIG $HOME/.config/starship-light.toml
-          else
-            set -e STARSHIP_CONFIG
-          end
-        end
         set -x TERM xterm-256color
 
         set -x PATH $PATH \
