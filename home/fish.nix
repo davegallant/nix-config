@@ -38,14 +38,9 @@
       enableFishIntegration = true;
       settings = {
         add_newline = false;
-        format = "$all$kubernetes$sudo$fill$cmd_duration$time$line_break$jobs$battery$status$container$netns$os$shell$character";
+        format = "$all$kubernetes$sudo$fill$cmd_duration$line_break$jobs$battery$status$container$netns$os$shell$character";
         fill.symbol = " ";
         cmd_duration.format = "[ $duration ](fg:bright-white bg:bright-black)[│](fg:white bg:bright-black)";
-        time = {
-          disabled = false;
-          time_format = "%I:%M:%S %p";
-          format = "[ $time ](fg:bright-white bg:bright-black)";
-        };
         gcloud = {
           disabled = true;
         };
