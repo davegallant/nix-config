@@ -155,20 +155,22 @@ in
           end
         ''}
 
-        # Pick the starship config matching the terminal's own theme (fish asks
-        # it via OSC 11). Unknown counts as dark: the macOS appearance is not
-        # the terminal's theme, so it made the prompt white on dark terminals.
-        # The terminal's reply arrives after the first prompt is drawn, so
-        # repaint once the theme is known instead of waiting for a keypress.
-        function __starship_appearance --on-variable fish_terminal_color_theme --on-event fish_prompt
-          if test "$fish_terminal_color_theme" = light
+        # Terminal theme detection can't be relied on (it arrives after the first
+        # prompt), so choose explicitly with `starship-theme light|dark`. The
+        # choice is a universal variable, so it persists across shells.
+        function starship-theme --argument-names mode
+          if not contains -- "$mode" light dark
+            echo "usage: starship-theme light|dark" >&2
+            return 1
+          end
+          set -U starship_theme $mode
+        end
+        set -q starship_theme; or set -U starship_theme dark
+        function __starship_appearance --on-event fish_prompt
+          if test "$starship_theme" = light
             set -gx STARSHIP_CONFIG $HOME/.config/starship-light.toml
           else
             set -e STARSHIP_CONFIG
-          end
-          if status is-interactive; and not set -q __starship_repaint_done
-            set -g __starship_repaint_done 1
-            commandline -f repaint 2>/dev/null
           end
         end
         set -x TERM xterm-256color
