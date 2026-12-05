@@ -46,7 +46,7 @@ in
 
   system.defaults.dock = {
     persistent-apps = [
-      "/Applications/ghostty.app"
+      "/Applications/Rex.app"
       "/Applications/Brave Browser.app"
       "/Applications/Obsidian.app"
       "/Applications/Signal.app"
