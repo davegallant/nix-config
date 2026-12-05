@@ -156,16 +156,10 @@ in
         ''}
 
         # Pick the starship config matching the terminal's own theme (fish asks
-        # it via OSC 11); if it won't say, fall back to the macOS appearance.
+        # it via OSC 11). Unknown counts as dark: the macOS appearance is not
+        # the terminal's theme, so it made the prompt white on dark terminals.
         function __starship_appearance --on-event fish_prompt
-          set -l theme $fish_terminal_color_theme
-          if test "$theme" != light -a "$theme" != dark
-            set theme dark
-            ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-              defaults read -g AppleInterfaceStyle &>/dev/null; or set theme light
-            ''}
-          end
-          if test $theme = light
+          if test "$fish_terminal_color_theme" = light
             set -gx STARSHIP_CONFIG $HOME/.config/starship-light.toml
           else
             set -e STARSHIP_CONFIG
