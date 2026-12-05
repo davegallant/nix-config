@@ -3,6 +3,7 @@
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
+  "theme": "auto",
   "permissions": {
     "defaultMode": "auto",
     "allow": ["Bash(fj)", "Bash(fj *)"],
