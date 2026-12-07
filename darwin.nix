@@ -51,6 +51,18 @@
     };
   };
 
+  # The cask installs the app but never starts it.
+  launchd.agents.monitorcontrol = {
+    serviceConfig = {
+      ProgramArguments = [
+        "/usr/bin/open"
+        "-a"
+        "MonitorControl"
+      ];
+      RunAtLoad = true;
+    };
+  };
+
   system.primaryUser = username;
 
   system.defaults = {
