@@ -7,7 +7,7 @@ _: {
 
       settings = {
         user.name = "Dave Gallant";
-        user.signingkey = "5A548984C7377E4D";
+        user.signingkey = "67EBD8C0EA1D7EA8";
         commit.gpgsign = true;
         tag.gpgsign = true;
         alias = {
