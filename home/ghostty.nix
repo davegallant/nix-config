@@ -22,6 +22,8 @@ in
     clipboard-trim-trailing-spaces = true
     mouse-hide-while-typing = true
     ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "async-backend = epoll"}
+    # Linux default binds ctrl+enter to fullscreen; pass it through to the app
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "keybind = ctrl+enter=unbind"}
 
     # Agents (claude, codex, pi) ring the bell when they finish or need input:
     # 🔔 in the tab title, a border on the pane, and a Dock bounce on macOS.
