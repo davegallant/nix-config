@@ -16,26 +16,6 @@
         "type": "github"
       }
     },
-    "agora": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796443715,
-        "narHash": "sha256-r/At+pvpyBnEwFCG8zxiamDX7fwCaoXO7Fr1NQaGolE=",
-        "owner": "davegallant",
-        "repo": "agora",
-        "rev": "9f8c8a93b64557a02bbd9757e869ff6b294c724d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "davegallant",
-        "repo": "agora",
-        "type": "github"
-      }
-    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -96,6 +76,26 @@
         "owner": "nix-community",
         "ref": "release-26.11",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "lobby": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796651912,
+        "narHash": "sha256-BjBwK+kErUPAeWUrQHEnVl5KcedvQ2KPcxTKXIF2CIw=",
+        "owner": "davegallant",
+        "repo": "lobby",
+        "rev": "982ca9173a78177e5a315676529472555ee7710f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "davegallant",
+        "repo": "lobby",
         "type": "github"
       }
     },
@@ -225,9 +225,9 @@
     "root": {
       "inputs": {
         "agentStuff": "agentStuff",
-        "agora": "agora",
         "darwin": "darwin",
         "home-manager": "home-manager",
+        "lobby": "lobby",
         "mattpocockSkills": "mattpocockSkills",
         "nixpkgs": "nixpkgs",
         "nixpkgs-brave": "nixpkgs-brave",

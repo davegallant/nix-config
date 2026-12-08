@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start a new agent session inside a repo and hand it a task, so the session
-# is filed under that repo (agora channels key off a session's starting cwd).
+# is filed under that repo (lobby channels key off a session's starting cwd).
 set -euo pipefail
 
 usage() {

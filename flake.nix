@@ -6,8 +6,8 @@
       url = "github:mitsuhiko/agent-stuff";
       flake = false;
     };
-    agora = {
-      url = "github:davegallant/agora";
+    lobby = {
+      url = "github:davegallant/lobby";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -99,7 +99,7 @@
                   inputs.nixvim.homeModules.nixvim
                 ];
                 extraSpecialArgs = {
-                  inherit (inputs) agentStuff agora nixpkgs-kokoro;
+                  inherit (inputs) agentStuff lobby nixpkgs-kokoro;
                   inherit
                     unstable
                     bravePkgs

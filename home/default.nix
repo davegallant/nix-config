@@ -1,7 +1,7 @@
 {
   pkgs,
   unstable,
-  agora,
+  lobby,
   ...
 }:
 let
@@ -35,7 +35,7 @@ in
 
   home.packages = [
     # Live and past Claude, Codex and pi sessions in one TUI (`cr`)
-    agora.packages.${pkgs.stdenv.hostPlatform.system}.default
+    lobby.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   services = {

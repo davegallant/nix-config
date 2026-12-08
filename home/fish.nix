@@ -99,8 +99,8 @@
             tmux attach-session -t "=$session"
           end
         '';
-        # Browse live and past agent sessions: jump to a tab or resume (agora)
-        cr = "agora $argv";
+        # Browse live and past agent sessions: jump to a tab or resume (lobby)
+        cr = "lobby $argv";
         # PR dashboard (gh-dash)
         prs = "gh-dash $argv";
         kdebug = "kubectl run debug-(random) --image=nicolaka/netshoot --restart=Never -it --rm -- bash";
