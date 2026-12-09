@@ -6,7 +6,7 @@
   stdenvNoCC,
 }:
 let
-  version = "0.174.0";
+  version = "0.175.0";
 
   # kratos + helios (aarch64-darwin) and hephaestus (x86_64-linux) are the
   # consumers; other systems are omitted. Release tags carry a "rust-v" prefix
@@ -15,18 +15,18 @@ let
   assets = {
     aarch64-darwin = {
       url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-EprsIRovyv/HKS/KS32aQT2qh7HLViuDsx7TBYuyItA=";
+      hash = "sha256-JWVw+OIHjoYL8osD7dD0SU8wQjp6yH39bE6hJjsmPD0=";
       binary = "codex-aarch64-apple-darwin";
       codeModeHostUrl = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-code-mode-host-aarch64-apple-darwin.tar.gz";
-      codeModeHostHash = "sha256-1NCcdPJ5MlFp+Iav9NDgZAohMc4j1tRzvo/J6lQJ8Fg=";
+      codeModeHostHash = "sha256-HStROnHPp3FWhP05Aslz6wmNcIjEIGgUnFTwF9quVFM=";
       codeModeHostBinary = "codex-code-mode-host-aarch64-apple-darwin";
     };
     x86_64-linux = {
       url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-x86_64-unknown-linux-musl.tar.gz";
-      hash = "sha256-9yRAMgTpxCzk1PfUo94Vsdeq2yZ80N2G4fjW5tpUrKE=";
+      hash = "sha256-ntIRC08KJ5L6p+5aa+wsVsFCBEcK/73vDwPEwYQpnEI=";
       binary = "codex-x86_64-unknown-linux-musl";
       codeModeHostUrl = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz";
-      codeModeHostHash = "sha256-nN0xDzb3LnyrYYVqniGCBRIjW9QZI+qx+Gz3NiPRHnQ=";
+      codeModeHostHash = "sha256-vno1DbCr3nL+ipRfiTmFK170OQ3D4SvgqqcEPyO/K8o=";
       codeModeHostBinary = "codex-code-mode-host-x86_64-unknown-linux-musl";
     };
   };
