@@ -143,8 +143,6 @@ commit-update message="chore(deps): update flake inputs and package versions":
   paths=(flake.lock)
   for script in home/*/update-hashes.sh; do paths+=("${script%update-hashes.sh}package.nix"); done
   git diff --stat -- "${paths[@]}"
-  read -r -p "Commit the update changes? [y/N] " answer
-  [[ "$answer" =~ ^[Yy]$ ]] || { echo "aborted" >&2; exit 1; }
   git add -- "${paths[@]}"
   git commit -m "{{message}}"
 
