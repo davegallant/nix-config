@@ -2,11 +2,11 @@
   pkgs,
   lib,
   unstable,
-  vpngate,
   ...
 }:
 let
   inherit (pkgs) stdenv;
+  vpngate = pkgs.callPackage ./home/vpngate/package.nix { };
 in
 {
   environment.systemPackages =
@@ -72,9 +72,7 @@ in
       tcpdump
       traceroute
       usbutils
-      (vpngate.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (_: {
-        vendorHash = "sha256-ywaF/VKjfCssuO5b4qYHIUWdbPlcIiaYX34+XpnMoUQ=";
-      }))
+      vpngate
       whois
     ];
 }

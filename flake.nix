@@ -40,10 +40,6 @@
       url = "github:obra/superpowers";
       flake = false;
     };
-    vpngate = {
-      url = "github:davegallant/vpngate";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     vermouth = {
       url = "github:dekomote/vermouth";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -58,7 +54,6 @@
       nixpkgs,
       nixpkgs-unstable,
       pvectl,
-      vpngate,
       ...
     }@inputs:
     let
@@ -107,7 +102,6 @@
                     mattpocockSkills
                     pvectl
                     superpowers
-                    vpngate
                     ;
                 };
               };
@@ -173,7 +167,6 @@
                 inherit
                   unstable
                   pvectl
-                  vpngate
                   inputs
                   ;
               };
@@ -214,7 +207,6 @@
                   pvectl
                   unstable
                   username
-                  vpngate
                   ;
               };
               modules = mkSharedModules {
