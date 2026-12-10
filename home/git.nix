@@ -30,7 +30,7 @@ _: {
         };
       };
 
-      includes = [ { path = "~/.config/git/config-work"; } ];
+      includes = [ { path = "~/.config/git/config-local"; } ];
 
     };
   };
