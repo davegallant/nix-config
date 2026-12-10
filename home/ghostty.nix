@@ -14,6 +14,14 @@ let
     macos-option-as-alt = left
     macos-titlebar-style = tabs
   '';
+
+  # Dropdown terminal from any app. KDE registers it through the GlobalShortcuts
+  # portal (approve it once) and needs the background service in nixos.nix.
+  # Not on macOS, where Rex owns Option+backtick.
+  linuxConfig = ''
+    keybind = global:alt+grave_accent=toggle_quick_terminal
+    quick-terminal-size = 75%, 1200px
+  '';
 in
 {
   xdg.configFile."ghostty/config".text = ''
@@ -51,12 +59,7 @@ in
     # Dump scrollback to a file and open it in the editor
     keybind = ctrl+shift+o=write_scrollback_file:open
 
-    # Dropdown terminal from any app. macOS needs the Accessibility permission;
-    # KDE registers it through the GlobalShortcuts portal (approve it once) and
-    # needs the background service in nixos.nix
-    keybind = global:alt+grave_accent=toggle_quick_terminal
-    quick-terminal-size = 75%, 1200px
-
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux linuxConfig}
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin darwinConfig}
   '';
 }
