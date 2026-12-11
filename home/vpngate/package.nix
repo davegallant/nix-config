@@ -4,7 +4,7 @@
   fetchFromGitHub,
 }:
 let
-  version = "0.8.0";
+  version = "0.9.1";
 in
 buildGo126Module {
   pname = "vpngate";
@@ -14,10 +14,10 @@ buildGo126Module {
     owner = "davegallant";
     repo = "vpngate";
     rev = "v${version}";
-    hash = "sha256-VwELBf0gLYYSNmeJlahVALFZEmTf++/DiZscZZFYysY=";
+    hash = "sha256-2ckvuHWxHSSfXNu3dcpsp8VcRNQ4G7UNwTdd+JOVx54=";
   };
 
-  vendorHash = "sha256-1pzTnmEqrGm2kJsk7kw2eylLsDWbmuz0pCOnjKDpN9M=";
+  vendorHash = "sha256-CWaeQt0Il15dX0D4c43unqp+mCEEifaT8hA3MxGaado=";
 
   env.CGO_ENABLED = 0;
   doCheck = false;
