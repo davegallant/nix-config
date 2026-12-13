@@ -10,16 +10,16 @@
   socat,
 }:
 let
-  version = "2.1.341";
+  version = "2.1.346";
 
   assets = {
     x86_64-linux = {
       url = "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-${version}.tgz";
-      hash = "sha512-/RFy7Mpgfj+RNDr8u8FAIYMvC/utAAmJHJ5fvMIi6lkOr7WRV7i+AnbqChSvqWhRfC2kvo7e/nPIKXx1aDB6zQ==";
+      hash = "sha512-Q6rFxBhRL4snF1iEsAVkDXGYQbSEDjgkbDmmtCBhFHYt1N3v0k7AB0R6MZFbqkUBvRclX5RD9lDNfYMqrPrM8w==";
     };
     aarch64-darwin = {
       url = "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-${version}.tgz";
-      hash = "sha512-GD85X0Ok676b5huiVFvZlZxnSDbyxBDRpczzcfHn4zU/zAqTLVPkEQQEBGa4CQhpCVgjP1Ph/WiO36WoH9Tm0A==";
+      hash = "sha512-y5SNU2NyjJZ3Qsmy9wlaxRe2QC0j1EsEM9KZnzMeCSehVSzCDb0tP1c9LOW1gJ1hhkzPDnnTQWSAXkq10ut/pg==";
     };
   };
 in
