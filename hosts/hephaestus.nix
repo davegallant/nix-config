@@ -40,7 +40,7 @@ in
 
   home-manager.users.dave = { lib, ... }: {
     imports = [
-      ../home/keepassxc-ssh-agent.nix
+      ../home/bitwarden-ssh-agent.nix
       ../home/retroarch.nix
       ../home/ryujinx.nix
     ];
@@ -148,6 +148,7 @@ in
     # does not land, the process wedges inside a GPU call.
     kdePackages.krdp
     keepassxc
+    bitwarden-desktop
     unstable.argocd
     unstable.talosctl
     pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default

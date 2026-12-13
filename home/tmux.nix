@@ -25,7 +25,7 @@
 
       ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
         # Don't let an SSH-forwarded agent leak into this persistent session:
-        # KeePassXC's ssh-agent (home/keepassxc-ssh-agent.nix) should always
+        # Bitwarden's agent (home/bitwarden-ssh-agent.nix) should always
         # win inside tmux, even after the forwarding connection dies and
         # leaves a dead socket behind.
         set -g update-environment "DISPLAY XAUTHORITY"
@@ -55,7 +55,7 @@
         # the string alone and sh does the expansion, so the :- fallback
         # actually applies. Both binaries are absolute because run-shell
         # inherits the server's PATH, which is not guaranteed to be useful.
-        run-shell '${pkgs.tmux}/bin/tmux set-environment -g SSH_AUTH_SOCK "''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/ssh-agent"'
+        run-shell '${pkgs.tmux}/bin/tmux set-environment -g SSH_AUTH_SOCK "$HOME/.bitwarden-ssh-agent.sock"'
       ''}
 
       # Terminal + titles
@@ -194,7 +194,7 @@
       Environment = [
         "XDG_RUNTIME_DIR=%t"
         "TMUX_TMPDIR=%t"
-        "SSH_AUTH_SOCK=%t/ssh-agent"
+        "SSH_AUTH_SOCK=%h/.bitwarden-ssh-agent.sock"
       ];
       ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.tmux}/bin/tmux -f %h/.config/tmux/tmux.conf has-session -t main 2>/dev/null || ${pkgs.tmux}/bin/tmux -f %h/.config/tmux/tmux.conf new-session -d -s main'";
     };

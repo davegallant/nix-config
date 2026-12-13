@@ -39,9 +39,7 @@ in
   ];
 
   services = {
-    # SSH support is handled by services.ssh-agent (see home/keepassxc-ssh-agent.nix)
-    # instead: gpg-agent's ssh-agent emulation can't add/remove identities on
-    # request, which KeePassXC's SSH Agent integration relies on.
+    # SSH agent is Bitwarden's (see home/bitwarden-ssh-agent.nix), not gpg-agent's.
     gpg-agent = {
       enable = stdenv.hostPlatform.isLinux;
       defaultCacheTtl = 3600;
