@@ -8,7 +8,7 @@
 let
   claude-code = pkgs.callPackage ./claude/package.nix { };
   # Non-kratos hosts show the 5h/weekly plan usage in the statusline.
-  # The per-host model is ANTHROPIC_MODEL in fish.nix.
+  # The model is ANTHROPIC_MODEL in fish.nix.
   isKratos = hostname == "kratos";
   baseSettings = pkgs.writeText "claude-settings.json" (
     builtins.toJSON (
