@@ -63,9 +63,9 @@ in
   ];
 
   homebrew.casks = lib.mkAfter [
+    "bitwarden"
     "blender"
     "heroic"
-    "keepassxc"
     "librewolf"
     "prismlauncher"
     "moonlight"
