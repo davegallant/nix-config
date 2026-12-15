@@ -36,6 +36,18 @@
       "Read(~/.ssh/**)",
       "Read(~/.terraform.d/**)",
       "Read(~/Library/Keychains/**)",
+      "Read(~/Library/Application Support/Bitwarden CLI/**)",
+      "Read(~/.config/Bitwarden CLI/**)",
+      "Read(**/.vault_pass)",
+      "Bash(bw:*)",
+      "Bash(bw *)",
+      "Bash(rbw:*)",
+      "Bash(op:*)",
+      "Bash(ansible-vault view:*)",
+      "Bash(ansible-vault decrypt:*)",
+      "Bash(ansible-vault edit:*)",
+      "Bash(security find-generic-password*)",
+      "Bash(security find-internet-password*)",
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/settings.private.json)"
     ]

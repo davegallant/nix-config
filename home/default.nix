@@ -52,6 +52,17 @@ in
   programs = {
     home-manager.enable = true;
 
+    # Supply-chain hardening: skip releases younger than 7 days and fail
+    # installs whose dependency install scripts are not allow-listed.
+    npm = {
+      enable = true;
+      package = null; # nodejs comes from packages.nix
+      settings = {
+        min-release-age = 7;
+        strict-allow-scripts = true;
+      };
+    };
+
     man.enable = stdenv.hostPlatform.isLinux;
 
     direnv = {
