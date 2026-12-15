@@ -18,6 +18,7 @@ in
   networking.hostName = "helios";
 
   environment.systemPackages = [
+    pkgs.bitwarden-cli
     unstable.argocd
     unstable.talosctl
     pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default
