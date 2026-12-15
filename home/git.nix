@@ -7,6 +7,7 @@ _: {
 
       settings = {
         user.name = "Dave Gallant";
+        user.email = "davegallant@gmail.com";
         user.signingkey = "67EBD8C0EA1D7EA8";
         commit.gpgsign = true;
         tag.gpgsign = true;
