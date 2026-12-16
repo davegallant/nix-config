@@ -137,6 +137,7 @@ in
     # `systemctl --user kill -s KILL app-org.kde.krdpserver.service` -- SIGTERM
     # does not land, the process wedges inside a GPU call.
     kdePackages.krdp
+    anki
     bitwarden-desktop
     bitwarden-cli
     unstable.argocd
