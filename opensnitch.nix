@@ -5,8 +5,14 @@
   ...
 }:
 {
+  # Watch-only: unmatched connections are allowed and only logged in the UI
+  environment.systemPackages = [ pkgs.opensnitch-ui ];
+  environment.etc."xdg/autostart/opensnitch_ui.desktop".source =
+    "${pkgs.opensnitch-ui}/share/applications/opensnitch_ui.desktop";
+
   services.opensnitch = {
     enable = true;
+    settings.DefaultAction = "allow";
     rules = {
       avahi-ipv4 = {
         name = "Allow avahi daemon IPv4";
