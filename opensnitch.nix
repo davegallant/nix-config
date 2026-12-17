@@ -4,11 +4,38 @@
   unstable,
   ...
 }:
+let
+  # Enum values are indexes into the UI's preference dropdowns
+  uiSettings = pkgs.writeText "opensnitch-ui-settings.conf" (
+    lib.generators.toINI { } {
+      global = {
+        default_action = 1; # allow
+        default_duration = 7; # until restart
+        default_popup_position = 2; # bottom right
+        default_timeout = 10;
+        disable_popups = false;
+      };
+      notifications.enabled = true;
+    }
+  );
+in
 {
-  # Watch-only: unmatched connections are allowed and only logged in the UI
+  # Unmatched connections are allowed. While the UI runs, its own defaults replace
+  # DefaultAction: a popup holds each one for default_timeout seconds, then allows it
   environment.systemPackages = [ pkgs.opensnitch-ui ];
   environment.etc."xdg/autostart/opensnitch_ui.desktop".source =
     "${pkgs.opensnitch-ui}/share/applications/opensnitch_ui.desktop";
+
+  # The UI rewrites settings.conf, so set only these keys instead of linking the file.
+  # kwriteconfig6 corrupts the Qt-escaped window state in it; crudini leaves it alone
+  home-manager.users.dave = { lib, ... }: {
+    home.activation.opensnitchUi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p "$HOME/.config/opensnitch"
+      run touch "$HOME/.config/opensnitch/settings.conf"
+      run ${lib.getExe pkgs.crudini} --ini-options=nospace --merge \
+        "$HOME/.config/opensnitch/settings.conf" < ${uiSettings}
+    '';
+  };
 
   services.opensnitch = {
     enable = true;
