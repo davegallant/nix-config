@@ -149,6 +149,7 @@ in
     unityCli
     # AirPods features on Linux (listening modes, battery, ear detection).
     librepods
+    prismlauncher # Minecraft: Java Edition launcher, bundles its own JDKs
     inputs.vermouth.packages.${pkgs.stdenv.hostPlatform.system}.default
     vim
   ];
