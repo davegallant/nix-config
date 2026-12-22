@@ -104,7 +104,7 @@ in
         "x-systemd.after=network-online.target"
         "x-systemd.requires=network-online.target"
         "x-systemd.idle-timeout=60"
-        "x-systemd.mount-timeout=10"
+        "x-systemd.mount-timeout=90"
       ];
     };
   };

@@ -72,10 +72,15 @@
     systemd.user.services.borgmatic = {
       Unit.Description = "borgmatic backup";
       Unit.X-RestartIfChanged = false;
+      Unit.StartLimitIntervalSec = "2h";
+      Unit.StartLimitBurst = 5;
       Service = {
         Type = "oneshot";
         Environment = "BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes";
         ExecStart = "${pkgs.borgmatic}/bin/borgmatic --verbosity -1";
+        # The NFS mount can stall right after resume, when the missed timer fires
+        Restart = "on-failure";
+        RestartSec = "5min";
       };
     };
 
