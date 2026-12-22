@@ -51,6 +51,19 @@
       "Edit(~/.claude/settings.private.json)"
     ]
   },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Source control: forgejo.davegallant.ca/dave and github.com/davegallant",
+      "Repository visibility: github.com/davegallant/nix-config is public",
+      "Trusted internal domains: davegallant.ca, *.davegallant.ca",
+      "Sensitive remote targets: the live deSEC DNS zone for davegallant.ca"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Running ./dns push when BW_SESSION/DESEC_TOKEN is absent or ambiguous: confirm the write token source before pushing to the live deSEC zone"
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
