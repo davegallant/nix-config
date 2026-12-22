@@ -55,7 +55,7 @@ are BSD on macOS and GNU on Linux.
 Claude runs unsandboxed in `auto` mode. The rules live in
 `home/claude/settings.json` (the nix-managed source; `~/.claude/settings.json` is
 generated and denied for editing): a deny list for force pushes and credential
-reads, and an `ask` rule for `git push`. `~/.claude/settings.private.json` adds machine-specific rules, including
+reads, and `ask` rules for `git push` and the `fj` write commands. `~/.claude/settings.private.json` adds machine-specific rules, including
 `ask` rules for MCP tools that change production; activation concatenates its
 `deny` and `ask` lists onto the base ones. Changes need `just rebuild` plus a new
 session to take effect.

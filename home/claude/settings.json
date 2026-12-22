@@ -7,7 +7,13 @@
   "permissions": {
     "defaultMode": "auto",
     "allow": ["Bash(fj)", "Bash(fj *)"],
-    "ask": ["Bash(git push)", "Bash(git push *)"],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(fj dispatch *)",
+      "Bash(fj pr-create *)",
+      "Bash(fj comment *)"
+    ],
     "deny": [
       "Bash(git*push*--force*)",
       "Bash(git*push* -f*)",
