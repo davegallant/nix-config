@@ -8,8 +8,10 @@ usage() {
 Usage: agent-hop [--agent claude|codex|pi] [--tab|--bg] <owner/repo|path> <prompt>
 
   --agent  agent to start (default: claude)
-  --tab    open a Ghostty tab running the agent (default inside Ghostty on macOS)
-  --bg     start a background Claude session (claude only; default elsewhere)
+  --tab    open a Ghostty tab running the agent (default inside Ghostty); on
+           Linux, claude starts in the background and the tab attaches to it
+  --bg     start a background Claude session without a tab (claude only; default
+           elsewhere). An untrusted repo still opens a tab, to accept the prompt
 
 <owner/repo> resolves to ~/src/github.com/<owner>/<repo>, cloned if missing.
 The prompt may also be piped on stdin when the argument is "-".
@@ -69,23 +71,41 @@ else
   exit 1
 fi
 
+os="$(uname -s)"
+
 can_tab() {
-  [[ "$(uname -s)" == Darwin && "${TERM_PROGRAM:-}" == ghostty ]]
+  [[ "${TERM_PROGRAM:-}" == ghostty ]] || return 1
+  case "$os" in
+  Darwin) ;;
+  Linux) command -v ghostty >/dev/null ;;
+  *) return 1 ;;
+  esac
 }
 
 if [[ -z "$mode" ]]; then
   if can_tab; then mode="tab"; else mode="bg"; fi
 fi
 
+# Run a command in a new tab (Linux). Success only means Ghostty took the request.
+ghostty_tab() {
+  local args=(+new-tab)
+  [[ -z "${GHOSTTY_SURFACE_ID:-}" ]] || args+=("--surface-id=$GHOSTTY_SURFACE_ID")
+  args+=("--working-directory=$dir" "--title=$agent: ${dir##*/}")
+  ghostty "${args[@]}" -e "$@" >/dev/null
+}
+
 open_tab() {
   # Ghostty types `initial input` into the user's shell (fish), so hand it a
   # launcher script path rather than a quoted command line.
-  local tmp launcher
+  local tmp launcher path_line=""
+  # A Linux tab skips the shell and gets Ghostty's PATH, so pass ours along.
+  [[ "$os" != Linux ]] || path_line="export PATH=$(printf '%q' "$PATH")"
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/agent-hop.XXXXXX")"
   printf '%s' "$prompt" >"$tmp/prompt"
   launcher="$tmp/run"
   cat >"$launcher" <<EOF
 #!/usr/bin/env bash
+$path_line
 cd $(printf '%q' "$dir") || exit 1
 prompt="\$(cat $(printf '%q' "$tmp/prompt"))"
 rm -rf $(printf '%q' "$tmp")
@@ -93,7 +113,14 @@ exec $agent "\$prompt"
 EOF
   chmod +x "$launcher"
 
-  osascript - "$dir" "$launcher" <<'EOF' >/dev/null
+  if [[ "$os" == Linux ]]; then
+    if ! ghostty_tab "$launcher"; then
+      rm -rf "$tmp"
+      echo "agent-hop: could not open a Ghostty tab; ask the user to start $agent in $dir" >&2
+      return 1
+    fi
+  else
+    osascript - "$dir" "$launcher" <<'EOF' >/dev/null
 on run argv
   set {d, c} to argv
   tell application "Ghostty"
@@ -106,30 +133,52 @@ on run argv
   end tell
 end run
 EOF
+  fi
   echo "agent-hop: opened a Ghostty tab running $agent in $dir"
+}
+
+# Start a background Claude session; its output includes the attach command.
+start_bg() {
+  local out id
+  if out="$(cd "$dir" && claude --bg "$prompt" 2>&1)"; then
+    printf '%s\n' "$out"
+  elif grep -q 'not trusted' <<<"$out" && can_tab; then
+    echo "agent-hop: $dir is not trusted yet; opening a tab so the user can accept" >&2
+    open_tab
+    return
+  else
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+
+  [[ "$mode" == tab ]] || return 0
+  # The session is running, so a missing tab is not an error: the attach command
+  # printed above still works.
+  id="$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$out" | sed -nE '/^ *backgrounded · [[:alnum:]]+/{s/^ *backgrounded · ([[:alnum:]]+).*/\1/p;q;}')"
+  if [[ -n "$id" ]] && ghostty_tab "$(command -v claude)" attach "$id"; then
+    echo "agent-hop: opened a Ghostty tab attached to $id"
+  else
+    echo "agent-hop: no tab opened; use the attach command above" >&2
+  fi
 }
 
 case "$mode" in
 tab)
   if ! can_tab; then
-    echo "agent-hop: --tab needs Ghostty on macOS" >&2
+    echo "agent-hop: --tab needs Ghostty" >&2
     exit 1
   fi
-  open_tab
+  if [[ "$os" == Linux && "$agent" == claude ]]; then
+    start_bg
+  else
+    open_tab
+  fi
   ;;
 bg)
   if [[ "$agent" != claude ]]; then
     echo "agent-hop: --bg supports claude only; ask the user to start $agent in $dir" >&2
     exit 1
   fi
-  if out="$(cd "$dir" && claude --bg "$prompt" 2>&1)"; then
-    printf '%s\n' "$out"
-  elif grep -q 'not trusted' <<<"$out" && can_tab; then
-    echo "agent-hop: $dir is not trusted yet; opening a tab so the user can accept" >&2
-    open_tab
-  else
-    printf '%s\n' "$out" >&2
-    exit 1
-  fi
+  start_bg
   ;;
 esac

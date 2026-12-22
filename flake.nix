@@ -138,7 +138,7 @@
               gnused
               just
               nixfmt
-              # runs the pi extension tests (`just test`)
+              # runs the pi extension and home script tests (`just test`)
               nodejs
               shellcheck
               shfmt

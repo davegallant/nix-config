@@ -81,6 +81,7 @@ session to take effect.
   `commit-update` discover it by glob. `just update` also updates the flake lock.
   Shared builders and helpers live in `home/lib/`.
 - `home/pi/`: pi extensions (TypeScript); tests in `home/pi/tests/` run via `just test`.
+- `home/tests/`: tests for the scripts in `home/`, also run via `just test`.
 - `home/skills/<name>/SKILL.md`: agent skills for Claude, Codex, and pi. Line 1 must be
   the opening `---` of the frontmatter, and `name` must match the directory.
 

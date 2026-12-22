@@ -38,7 +38,7 @@ just eval-host hephaestus   # one host's drvPath; works across OSes
 `just lint` runs `deadnix`, `statix`, and ShellCheck for shell scripts.
 `statix.toml` disables `repeated_keys` because this repository deliberately
 uses flat dot-notation for simple option assignments. `just test` runs the pi
-extension tests with Node's built-in runner; Node strips the TypeScript types.
+extension tests and the `home/tests/` script tests with Node's built-in runner; Node strips the TypeScript types.
 
 CI checks formatting, lints, runs the pi tests, builds all three hosts, and pushes
 main outputs to Cachix.

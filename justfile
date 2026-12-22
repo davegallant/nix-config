@@ -48,9 +48,9 @@ lint:
   # --others also covers new scripts that git does not track yet
   shellcheck $(git ls-files --cached --others --exclude-standard '*.sh')
 
-# run the pi extension tests (Node strips the TypeScript types itself)
+# run the pi extension and home script tests (Node strips the TypeScript types itself)
 test:
-  node --test home/pi/tests/*.test.mjs
+  node --test home/pi/tests/*.test.mjs home/tests/*.test.mjs
 
 # everything to run before committing: format check, lint, tests, and eval of every host
 check: fmt-check lint test

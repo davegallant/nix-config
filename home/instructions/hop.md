@@ -7,8 +7,12 @@ the work to a new session there instead of doing it from here:
 
     agent-hop --agent <claude|codex|pi> <owner/repo|path> "<handoff prompt>"
 
-- Pass your own harness as `--agent`. It opens a Ghostty tab, or starts a
-  background Claude session (`claude attach <id>`) outside Ghostty.
+- Pass your own harness as `--agent`. Inside Ghostty it opens a tab; on Linux
+  a Claude tab is attached to a background session. Outside Ghostty it only starts
+  a background Claude session, and Codex and pi cannot be started.
+- If the output says no tab opened, or the session is background only, give the
+  user the printed `claude attach <id>` command. Don't run agent-hop again: the
+  session is already running.
 - Write the handoff prompt for a reader with no context: the goal, what you
   found so far (paths, links, errors), constraints the user stated, and what
   "done" looks like.
