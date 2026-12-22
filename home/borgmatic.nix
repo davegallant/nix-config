@@ -44,8 +44,17 @@
             keep_daily = 7;
             keep_weekly = 4;
             keep_monthly = 6;
-            # skip consistency checks
-            checks = [ ];
+            # An empty list still runs borgmatic's default checks on every backup
+            checks = [
+              {
+                name = "repository";
+                frequency = "1 month";
+              }
+              {
+                name = "archives";
+                frequency = "1 month";
+              }
+            ];
             commands = [
               {
                 after = "repository";
