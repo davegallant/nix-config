@@ -81,6 +81,13 @@ in
       else
         cp "$base" "$tmp"
       fi
+      # Claude saves its auto mode setup answers here; keep them across rebuilds
+      # unless the base or overlay sets autoMode.
+      if ${lib.getExe pkgs.jq} -e '.autoMode' "$target" >/dev/null 2>&1; then
+        ${lib.getExe pkgs.jq} --slurpfile live "$target" \
+          '{autoMode: $live[0].autoMode} + .' "$tmp" > "$tmp.new"
+        mv "$tmp.new" "$tmp"
+      fi
       run chmod u+w "$target" 2>/dev/null || true
       run mv "$tmp" "$target"
     }
