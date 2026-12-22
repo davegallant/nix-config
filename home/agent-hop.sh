@@ -74,10 +74,13 @@ fi
 os="$(uname -s)"
 
 can_tab() {
-  [[ "${TERM_PROGRAM:-}" == ghostty ]] || return 1
   case "$os" in
-  Darwin) ;;
-  Linux) command -v ghostty >/dev/null ;;
+  Darwin) [[ "${TERM_PROGRAM:-}" == ghostty ]] ;;
+  Linux)
+    # Background Claude sessions lose TERM_PROGRAM but keep the surface id.
+    [[ "${TERM_PROGRAM:-}" == ghostty || -n "${GHOSTTY_SURFACE_ID:-}" ]] &&
+      command -v ghostty >/dev/null
+    ;;
   *) return 1 ;;
   esac
 }

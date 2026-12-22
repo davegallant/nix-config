@@ -98,6 +98,18 @@ test("linux omits --surface-id when it is unset", (t) => {
   );
 });
 
+// Background Claude sessions lose TERM_PROGRAM but keep the surface id.
+test("linux opens a tab when only GHOSTTY_SURFACE_ID is set", (t) => {
+  const run = hop(t, [], { env: { TERM_PROGRAM: "" } });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(run.calls("ghostty")?.slice(1), attachArgs(run));
+});
+
+test("macOS ignores GHOSTTY_SURFACE_ID", (t) => {
+  const run = hop(t, [], { os: "Darwin", env: { TERM_PROGRAM: "" } });
+  assert.equal(run.calls("osascript"), null);
+});
+
 test("linux --bg opens no tab", (t) => {
   const run = hop(t, ["--bg"]);
   assert.equal(run.status, 0, run.stderr);
@@ -106,7 +118,7 @@ test("linux --bg opens no tab", (t) => {
 });
 
 for (const [name, options] of [
-  ["the terminal is not Ghostty", { env: { TERM_PROGRAM: "vscode" } }],
+  ["the terminal is not Ghostty", { env: { TERM_PROGRAM: "vscode", GHOSTTY_SURFACE_ID: "" } }],
   ["ghostty is not installed", { ghostty: null }],
   ["the id cannot be parsed", { claudeOut: "started; claude attach c93fb126" }],
   ["the tab fails to open", { ghostty: 1 }],
@@ -137,7 +149,7 @@ test("linux codex reports failure and cleans up when the tab fails to open", (t)
 });
 
 test("linux --tab outside Ghostty fails before starting anything", (t) => {
-  const run = hop(t, ["--tab"], { env: { TERM_PROGRAM: "" } });
+  const run = hop(t, ["--tab"], { env: { TERM_PROGRAM: "", GHOSTTY_SURFACE_ID: "" } });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /--tab needs Ghostty/);
   assert.equal(run.calls("claude"), null);
