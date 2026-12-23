@@ -24,7 +24,6 @@ let
 in
 {
   imports = [
-    ../litellm
     ../opensnitch.nix
   ];
 
@@ -310,18 +309,6 @@ in
     overrideFolders = false;
     settings.options.urAccepted = -1;
   };
-
-  services.ollama = {
-    package = unstable.ollama-rocm;
-    enable = true;
-    host = "0.0.0.0";
-    rocmOverrideGfx = "11.0.2";
-    loadModels = [ "qwen2.5:7b-instruct" ];
-  };
-
-  # Keep Ollama installed but out of boot; start it on demand.
-  systemd.services.ollama.wantedBy = lib.mkForce [ ];
-  systemd.services.ollama-model-loader.wantedBy = lib.mkForce [ "ollama.service" ];
 
   systemd.tmpfiles.rules = [
     # unity-cli dlopens libsqlite3 by hardcoded absolute path (it probes

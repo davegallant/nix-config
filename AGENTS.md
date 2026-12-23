@@ -71,7 +71,7 @@ session to take effect.
 
 - `flake.nix`: inputs, system builders, shared module wiring.
 - `nixos.nix` / `darwin.nix`: shared system modules.
-- `litellm/`, `opensnitch.nix`: hephaestus-only system modules (LiteLLM proxy, OpenSnitch rules).
+- `opensnitch.nix`: hephaestus-only system module (OpenSnitch rules).
 - `hosts/*.nix`: host-specific settings.
 - `home/`: home-manager modules.
 - `packages.nix`: shared package set.
