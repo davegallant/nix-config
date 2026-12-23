@@ -142,7 +142,6 @@
             set -x SSH_AUTH_SOCK $secretive_sock
           end
         ''}
-        set -x TERM xterm-256color
 
         set -x PATH $PATH \
           ~/.cargo/bin \
