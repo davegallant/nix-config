@@ -26,7 +26,6 @@
         inherit (unstable) kubectl;
         helm = unstable.kubernetes-helm;
         pvectl = pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default;
-        vpngate = pkgs.callPackage ./vpngate/package.nix { };
       };
 
   programs = {

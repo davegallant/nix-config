@@ -1,7 +1,9 @@
 {
   lib,
+  stdenv,
   buildGo126Module,
   fetchFromGitHub,
+  installShellFiles,
 }:
 let
   version = "0.9.1";
@@ -21,6 +23,11 @@ buildGo126Module {
 
   env.CGO_ENABLED = 0;
   doCheck = false;
+
+  nativeBuildInputs = [ installShellFiles ];
+  postInstall = lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
+    installShellCompletion --cmd vpngate --fish <($out/bin/vpngate completion fish)
+  '';
 
   meta = {
     description = "VPN server connector";
