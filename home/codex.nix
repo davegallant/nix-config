@@ -130,13 +130,7 @@ in
     ];
 
     # Global instructions loaded into every Codex session.
-    home.file.".codex/AGENTS.md".source = pkgs.concatText "AGENTS.md" [
-      ./instructions/links.md
-      ./instructions/commits.md
-      ./instructions/reviews.md
-      ./instructions/hop.md
-      ./instructions/forgejo.md
-    ];
+    home.file.".codex/AGENTS.md".source = import ./lib/instructions.nix { inherit pkgs; };
 
     # Codex scans ~/.agents/skills for user-level skills but ignores symlinked
     # SKILL.md files. Materialize the shared and Superpowers skills as real
