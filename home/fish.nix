@@ -142,7 +142,8 @@
           end
         ''}
 
-        set -x PATH $PATH \
+        # Skips missing directories and ones already on PATH
+        fish_add_path --path --append \
           ~/.cargo/bin \
           ~/.local/bin \
           ~/.npm-packages/bin \
@@ -153,7 +154,7 @@
         # golang
         set -x GOPATH ~/go
         set -x GOBIN $GOPATH/bin
-        set -x PATH $PATH $GOBIN
+        fish_add_path --path --append $GOBIN
 
         test -f $HOME/.config/fish/work.fish && source $HOME/.config/fish/work.fish
         test -f $HOME/.config/fish/private.fish && source $HOME/.config/fish/private.fish
