@@ -9,18 +9,33 @@
 let
   unityCli = pkgs.callPackage ../home/unity-cli/package.nix { };
   mcpelauncherClient = unstable.mcpelauncher-client.overrideAttrs (_: {
-    version = "1.8.7-qt6";
+    version = "1.8.8-qt6";
     src = unstable.fetchFromGitHub {
       owner = "minecraft-linux";
       repo = "mcpelauncher-manifest";
-      tag = "v1.8.7-qt6";
+      tag = "v1.8.8-qt6";
       fetchSubmodules = true;
-      hash = "sha256-XF0X7UPYOk2A/K00g3MJFI4M5YLkqDloyYioUU6W1Lk=";
+      hash = "sha256-vT+WYuNb1XBug4zWgOXbCwPFXYpO7oWC0Kv2wdz2kwo=";
     };
+    # 1.8.8 already fixed this file; restore the line nixpkgs' cmake patch expects
+    prePatch = ''
+      substituteInPlace mcpelauncher-webview/CMakeLists.txt \
+        --replace-fail "VERSION 2.8.12...4.0.0" "VERSION 2.8.12"
+    '';
   });
-  mcpelauncher = unstable.mcpelauncher-ui-qt.override {
-    mcpelauncher-client = mcpelauncherClient;
-  };
+  mcpelauncher =
+    (unstable.mcpelauncher-ui-qt.override {
+      mcpelauncher-client = mcpelauncherClient;
+    }).overrideAttrs
+      (_: {
+        src = unstable.fetchFromGitHub {
+          owner = "minecraft-linux";
+          repo = "mcpelauncher-ui-manifest";
+          tag = "v1.8.8-qt6";
+          fetchSubmodules = true;
+          hash = "sha256-ofFhFelRTBdpTVmjXlcgoctGr8ygt0++Ehih1vOXLV4=";
+        };
+      });
 in
 {
   imports = [
