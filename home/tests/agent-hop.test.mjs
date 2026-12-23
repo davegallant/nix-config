@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../agent-hop.sh", import.meta.url));
-const tools = ["bash", "cat", "chmod", "dirname", "env", "grep", "mktemp", "rm", "sed"];
+const tools = ["bash", "cat", "chmod", "dirname", "env", "grep", "mktemp", "sed"];
 const backgrounded = "\x1b[2mbackgrounded · \x1b[0m\x1b[36mc93fb126\x1b[0m · demo\n  claude attach c93fb126";
 const prompt = "fix the 'quoted' \"bug\"\n$(touch pwned) and --flags";
 
@@ -27,6 +27,8 @@ function hop(t, args, options = {}) {
   }
 
   const stub = (name, body) => writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+  // Inside Claude sessions `rm` is a wrapper that runs the next rm on PATH, so give it the full PATH.
+  stub("rm", `export PATH='${process.env.PATH.replaceAll("'", "'\\''")}'\nexec rm "$@"`);
   const log = (name) => join(root, `${name}.log`);
   const record = (name) => `printf '%s\\0' "$PWD" "$@" >>'${log(name)}'`;
   stub("uname", `echo ${os}`);
