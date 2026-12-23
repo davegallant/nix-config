@@ -14,13 +14,14 @@ const prompt = "fix the 'quoted' \"bug\"\n$(touch pwned) and --flags";
 // Runs agent-hop with only stubs and basic tools on PATH, so the real ghostty,
 // claude and osascript are never reached.
 function hop(t, args, options = {}) {
-  const { os = "Linux", ghostty = 0, claude = 0, claudeOut = backgrounded, env = {} } = options;
+  const { os = "Linux", ghostty = 0, claude = 0, claudeOut = backgrounded, rex = null, rexOnPath = false, env = {} } = options;
   const root = realpathSync(mkdtempSync(join(tmpdir(), "agent-hop-test.")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
   const repo = join(root, "my repo");
   const tmp = join(root, "tmp");
-  for (const dir of [bin, repo, tmp]) mkdirSync(dir);
+  const rexDir = join(root, "Rex Server.app");
+  for (const dir of [bin, repo, tmp, rexDir]) mkdirSync(dir);
   for (const tool of tools) {
     symlinkSync(execFileSync("bash", ["-c", 'type -P "$1"', "_", tool], { encoding: "utf8" }).trim(), join(bin, tool));
   }
@@ -35,6 +36,9 @@ function hop(t, args, options = {}) {
   stub("osascript", `${record("osascript")}\ncat >/dev/null`);
   if (ghostty !== null) stub("ghostty", `${record("ghostty")}\nexit ${ghostty}`);
 
+  // Rex puts its CLI in REX_BIN_DIR, which is usually not on PATH.
+  if (rex !== null) stub(rexOnPath ? "rex" : "../Rex Server.app/rex", `${record("rex")}\necho "$STUB_REX_ERR" >&2\nexit ${rex}`);
+
   const childEnv = {
     HOME: root,
     PATH: bin,
@@ -42,6 +46,7 @@ function hop(t, args, options = {}) {
     TERM_PROGRAM: "ghostty",
     GHOSTTY_SURFACE_ID: "0xabc",
     STUB_CLAUDE_OUT: claudeOut,
+    ...(rex !== null && { TERM_PROGRAM: "rex", REX_BIN_DIR: rexDir, STUB_REX_ERR: rex ? "rex: no server" : "" }),
     ...env,
   };
   const result = spawnSync(join(bin, "bash"), [script, ...args, repo, prompt], { env: childEnv, encoding: "utf8" });
@@ -71,10 +76,14 @@ function assertLauncherRuns(run, agent) {
     `--title=${agent}: my repo`,
     "-e",
   ]);
+  assertLauncherDelivers(run, agent, args.at(-1));
+}
+
+function assertLauncherDelivers(run, agent, launcher) {
   const before = run.calls(agent) ?? [];
-  // The tab gets Ghostty's own PATH, which may not include the agent.
+  // The tab gets the terminal's own PATH, which may not include the agent.
   const env = { ...run.childEnv, PATH: `${run.bin}-missing` };
-  const launched = spawnSync(join(run.bin, "bash"), [args.at(-1)], { env, encoding: "utf8" });
+  const launched = spawnSync(join(run.bin, "bash"), [launcher], { env, encoding: "utf8" });
   assert.equal(launched.stderr, "");
   assert.deepEqual(run.calls(agent).slice(before.length), [run.repo, prompt]);
   assert.deepEqual(readdirSync(run.tmp), []);
@@ -184,4 +193,56 @@ test("macOS claude runs directly in a tab through osascript", (t) => {
 test("macOS --bg opens a tab only for an untrusted repo", (t) => {
   assert.equal(hop(t, ["--bg"], { os: "Darwin" }).calls("osascript"), null);
   assert.notEqual(hop(t, ["--bg"], { os: "Darwin", ...untrusted }).calls("osascript"), null);
+});
+
+// Checks the Rex tab request, then what the agent in that tab receives.
+function assertRexTab(run, agent) {
+  assert.equal(run.status, 0, run.stderr);
+  const args = run.calls("rex").slice(1);
+  assert.deepEqual(args.slice(0, -1), ["window", "new", `${agent}: my repo`, "-c", run.repo, "--"]);
+  assert.match(run.stdout, new RegExp(`opened a Rex tab running ${agent}`));
+  assert.equal(run.calls("osascript"), null);
+  assertLauncherDelivers(run, agent, args.at(-1));
+}
+
+for (const agent of ["claude", "codex", "pi"]) {
+  test(`rex runs ${agent} directly in a tab`, (t) => {
+    const run = hop(t, ["--agent", agent], { os: "Darwin", rex: 0 });
+    assert.equal(run.calls("claude"), null);
+    assertRexTab(run, agent);
+  });
+}
+
+test("rex falls back to the CLI on PATH", (t) => {
+  const run = hop(t, ["--tab"], { os: "Darwin", rex: 0, env: { REX_BIN_DIR: "" }, rexOnPath: true });
+  assertRexTab(run, "claude");
+});
+
+test("rex reports failure and cleans up when the tab fails to open", (t) => {
+  const run = hop(t, [], { os: "Darwin", rex: 1 });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /rex: no server/);
+  assert.match(run.stderr, /could not open a Rex tab/);
+  assert.doesNotMatch(run.stdout, /opened/);
+  assert.equal(run.calls("claude"), null);
+  assert.deepEqual(readdirSync(run.tmp), []);
+});
+
+test("rex --bg opens no tab", (t) => {
+  const run = hop(t, ["--bg"], { os: "Darwin", rex: 0 });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(run.calls("claude"), [run.repo, "--bg", prompt]);
+  assert.equal(run.calls("rex"), null);
+});
+
+test("rex --bg opens a tab for an untrusted repo", (t) => {
+  assertRexTab(hop(t, ["--bg"], { os: "Darwin", rex: 0, ...untrusted }), "claude");
+});
+
+test("rex --tab fails before starting anything when the CLI is missing", (t) => {
+  const run = hop(t, ["--tab"], { os: "Darwin", env: { TERM_PROGRAM: "rex" } });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /--tab needs/);
+  assert.equal(run.calls("claude"), null);
+  assert.equal(run.calls("osascript"), null);
 });

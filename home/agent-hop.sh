@@ -8,8 +8,9 @@ usage() {
 Usage: agent-hop [--agent claude|codex|pi] [--tab|--bg] <owner/repo|path> <prompt>
 
   --agent  agent to start (default: claude)
-  --tab    open a Ghostty tab running the agent (default inside Ghostty); on
-           Linux, claude starts in the background and the tab attaches to it
+  --tab    open a tab running the agent (default inside Ghostty, and inside Rex
+           on macOS); on Linux, claude starts in the background and the tab
+           attaches to it
   --bg     start a background Claude session without a tab (claude only; default
            elsewhere). An untrusted repo still opens a tab, to accept the prompt
 
@@ -73,9 +74,22 @@ fi
 
 os="$(uname -s)"
 
+in_rex() { [[ "$os" == Darwin && "${TERM_PROGRAM:-}" == rex ]]; }
+
+# Print the Rex CLI's path. Rex sets REX_BIN_DIR but often leaves it off PATH.
+rex_cli() {
+  if [[ -n "${REX_BIN_DIR:-}" && -x "$REX_BIN_DIR/rex" ]]; then
+    printf '%s\n' "$REX_BIN_DIR/rex"
+  else
+    type -P rex
+  fi
+}
+
 can_tab() {
   case "$os" in
-  Darwin) [[ "${TERM_PROGRAM:-}" == ghostty ]] ;;
+  Darwin)
+    if in_rex; then rex_cli >/dev/null; else [[ "${TERM_PROGRAM:-}" == ghostty ]]; fi
+    ;;
   Linux)
     # Background Claude sessions lose TERM_PROGRAM but keep the surface id.
     [[ "${TERM_PROGRAM:-}" == ghostty || -n "${GHOSTTY_SURFACE_ID:-}" ]] &&
@@ -97,12 +111,18 @@ ghostty_tab() {
   ghostty "${args[@]}" -e "$@" >/dev/null
 }
 
+# Run a command in a new, focused tab of the caller's Rex session.
+rex_tab() {
+  "$(rex_cli)" window new "$agent: ${dir##*/}" -c "$dir" -- "$@" >/dev/null
+}
+
 open_tab() {
   # Ghostty types `initial input` into the user's shell (fish), so hand it a
   # launcher script path rather than a quoted command line.
-  local tmp launcher path_line=""
-  # A Linux tab skips the shell and gets Ghostty's PATH, so pass ours along.
-  [[ "$os" != Linux ]] || path_line="export PATH=$(printf '%q' "$PATH")"
+  local tmp launcher path_line="" terminal=Ghostty
+  ! in_rex || terminal=Rex
+  # Linux and Rex tabs run the launcher without the caller's PATH, so pass it along.
+  [[ "$os" != Linux && "$terminal" != Rex ]] || path_line="export PATH=$(printf '%q' "$PATH")"
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/agent-hop.XXXXXX")"
   printf '%s' "$prompt" >"$tmp/prompt"
   launcher="$tmp/run"
@@ -116,10 +136,12 @@ exec $agent "\$prompt"
 EOF
   chmod +x "$launcher"
 
-  if [[ "$os" == Linux ]]; then
-    if ! ghostty_tab "$launcher"; then
+  if [[ "$os" == Linux || "$terminal" == Rex ]]; then
+    local open=ghostty_tab
+    [[ "$terminal" != Rex ]] || open=rex_tab
+    if ! "$open" "$launcher"; then
       rm -rf "$tmp"
-      echo "agent-hop: could not open a Ghostty tab; ask the user to start $agent in $dir" >&2
+      echo "agent-hop: could not open a $terminal tab; ask the user to start $agent in $dir" >&2
       return 1
     fi
   else
@@ -137,7 +159,7 @@ on run argv
 end run
 EOF
   fi
-  echo "agent-hop: opened a Ghostty tab running $agent in $dir"
+  echo "agent-hop: opened a $terminal tab running $agent in $dir"
 }
 
 # Start a background Claude session; its output includes the attach command.
@@ -168,7 +190,7 @@ start_bg() {
 case "$mode" in
 tab)
   if ! can_tab; then
-    echo "agent-hop: --tab needs Ghostty" >&2
+    echo "agent-hop: --tab needs Ghostty, or Rex on macOS" >&2
     exit 1
   fi
   if [[ "$os" == Linux && "$agent" == claude ]]; then
