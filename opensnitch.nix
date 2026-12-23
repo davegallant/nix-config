@@ -18,6 +18,24 @@ let
       notifications.enabled = true;
     }
   );
+
+  mkAllow = name: operator: {
+    inherit name operator;
+    enabled = true;
+    action = "allow";
+    duration = "always";
+  };
+  process = path: {
+    type = "simple";
+    operand = "process.path";
+    sensitive = false;
+    data = path;
+  };
+  allOf = list: {
+    type = "list";
+    operand = "list";
+    inherit list;
+  };
 in
 {
   # Unmatched connections are allowed. While the UI runs, its own defaults replace
@@ -41,126 +59,46 @@ in
     enable = true;
     settings.DefaultAction = "allow";
     rules = {
-      avahi-ipv4 = {
-        name = "Allow avahi daemon IPv4";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
-          type = "list";
-          operand = "list";
-          list = [
-            {
-              type = "simple";
-              operand = "process.path";
-              sensitive = false;
-              data = "${lib.getBin pkgs.avahi}/bin/avahi-daemon";
-            }
-            {
-              type = "network";
-              operand = "dest.network";
-              data = "224.0.0.0/24";
-            }
-          ];
-        };
+      avahi-ipv4 = mkAllow "Allow avahi daemon IPv4" (allOf [
+        (process "${lib.getBin pkgs.avahi}/bin/avahi-daemon")
+        {
+          type = "network";
+          operand = "dest.network";
+          data = "224.0.0.0/24";
+        }
+      ]);
+      systemd-timesyncd = mkAllow "systemd-timesyncd" (
+        process "${lib.getBin pkgs.systemd}/lib/systemd/systemd-timesyncd"
+      );
+      systemd-resolved = mkAllow "systemd-resolved" (
+        process "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved"
+      );
+      localhost = mkAllow "Allow all localhost" {
+        type = "regexp";
+        operand = "dest.ip";
+        sensitive = false;
+        data = "^(127\\.0\\.0\\.1|::1)$";
+        list = [ ];
       };
-      systemd-timesyncd = {
-        name = "systemd-timesyncd";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
-          type = "simple";
-          sensitive = false;
-          operand = "process.path";
-          data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-timesyncd";
-        };
-      };
-      systemd-resolved = {
-        name = "systemd-resolved";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
-          type = "simple";
-          sensitive = false;
-          operand = "process.path";
-          data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
-        };
-      };
-      localhost = {
-        name = "Allow all localhost";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
+      nix-update = mkAllow "Allow Nix" (allOf [
+        (process "${lib.getBin pkgs.nix}/bin/nix")
+        {
           type = "regexp";
-          operand = "dest.ip";
+          operand = "dest.host";
           sensitive = false;
-          data = "^(127\\.0\\.0\\.1|::1)$";
-          list = [ ];
-        };
-      };
-      nix-update = {
-        name = "Allow Nix";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
-          type = "list";
-          operand = "list";
-          list = [
-            {
-              type = "simple";
-              sensitive = false;
-              operand = "process.path";
-              data = "${lib.getBin pkgs.nix}/bin/nix";
-            }
-            {
-              type = "regexp";
-              operand = "dest.host";
-              sensitive = false;
-              data = "^(([a-z0-9|-]+\\.)*github\\.com|([a-z0-9|-]+\\.)*nixos\\.org)$";
-            }
-          ];
-        };
-      };
-      tailscaled = {
-        name = "Allow tailscaled";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
+          data = "^(([a-z0-9|-]+\\.)*github\\.com|([a-z0-9|-]+\\.)*nixos\\.org)$";
+        }
+      ]);
+      tailscaled = mkAllow "Allow tailscaled" (process "${lib.getBin unstable.tailscale}/bin/tailscaled");
+      ssh-github = mkAllow "Allow SSH to github" (allOf [
+        (process "${lib.getBin pkgs.openssh}/bin/ssh")
+        {
           type = "simple";
+          operand = "dest.host";
           sensitive = false;
-          operand = "process.path";
-          data = "${lib.getBin unstable.tailscale}/bin/tailscaled";
-        };
-      };
-      ssh-github = {
-        name = "Allow SSH to github";
-        enabled = true;
-        action = "allow";
-        duration = "always";
-        operator = {
-          type = "list";
-          operand = "list";
-          list = [
-            {
-              type = "simple";
-              sensitive = false;
-              operand = "process.path";
-              data = "${lib.getBin pkgs.openssh}/bin/ssh";
-            }
-            {
-              type = "simple";
-              operand = "dest.host";
-              sensitive = false;
-              data = "github.com";
-            }
-          ];
-        };
-      };
+          data = "github.com";
+        }
+      ]);
     };
   };
 }
