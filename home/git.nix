@@ -1,4 +1,17 @@
-_: {
+{ lib, pkgs, ... }:
+let
+  stripClaudeTrailers = pkgs.writeShellApplication {
+    name = "strip-claude-trailers";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+    ];
+    # No errexit: the hook must never block a commit.
+    bashOptions = [ ];
+    text = builtins.readFile ./strip-claude-trailers.sh;
+  };
+in
+{
   programs = {
     git = {
       enable = true;
@@ -28,6 +41,12 @@ _: {
         };
         pull = {
           rebase = true;
+        };
+        # A config hook (git 2.54+) runs alongside each repo's own hooks;
+        # core.hooksPath would replace them.
+        hook.strip-claude-trailers = {
+          event = "commit-msg";
+          command = lib.getExe stripClaudeTrailers;
         };
       };
 
