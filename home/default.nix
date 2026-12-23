@@ -56,7 +56,7 @@ in
     # installs whose dependency install scripts are not allow-listed.
     npm = {
       enable = true;
-      package = null; # nodejs comes from packages.nix
+      package = null; # nodejs comes from pi.nix
       settings = {
         min-release-age = 7;
         strict-allow-scripts = true;

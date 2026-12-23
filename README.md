@@ -42,7 +42,7 @@ just rebuild
 
 Run `just update` to bump the flake inputs and the prebuilt tools, review the diff, then run `just rebuild`.
 
-The agent skill inputs are bumped separately with `just update-skills`; review the upstream diff before rebuilding. GitHub Actions pins are updated by hand.
+The agent skill and pi extension inputs are bumped separately with `just update-skills`; review the upstream diff before rebuilding. GitHub Actions pins are updated by hand.
 
 ## Common Recipes
 

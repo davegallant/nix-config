@@ -47,14 +47,14 @@ main outputs to Cachix.
 
 ```sh
 just update               # flake inputs + prebuilt tools; review, then rebuild
-just update-flake         # every flake input except skills and pinned kokoro
+just update-flake         # every flake input except agent code (update-skills) and pinned kokoro
 just update-tools         # every prebuilt tool (home/*/update-hashes.sh), in parallel
-just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, pi
-just update-skills        # bump superpowers + mattpocockSkills; review before rebuilding
+just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, pi, vpngate
+just update-skills        # bump agentStuff + mattpocockSkills + superpowers; review before rebuilding
 ```
 
 `just update` bumps everything at once; the single-tool recipes bump one thing.
-The skill inputs are bumped by hand only, with `just update-skills`.
+The skill and pi extension inputs are bumped by hand only, with `just update-skills`.
 
 Routine changes go straight to `main`. For a PR, a human squash-merges it with
 the latest `nvd` diff attached; agents do not run this:

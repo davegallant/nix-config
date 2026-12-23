@@ -142,8 +142,7 @@
               nodejs
               shellcheck
               shfmt
-              # Upstream snapshot tests are broken in nixpkgs 26.05; skip checks.
-              (statix.overrideAttrs { doCheck = false; })
+              statix
             ];
           };
         }

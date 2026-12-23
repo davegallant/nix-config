@@ -119,17 +119,17 @@ update-tools:
   done
   if ((${#failed[@]})); then echo "failed: ${failed[*]}" >&2; exit 1; fi
 
-# update the agent skill inputs; review the upstream diff before rebuilding
+# update the agent skill and pi extension inputs; review the upstream diff before rebuilding
 update-skills:
-  nix flake update superpowers mattpocockSkills
+  nix flake update agentStuff mattpocockSkills superpowers
   git diff flake.lock
 
-# update every flake input except the skills (update-skills) and the pinned kokoro
+# update every flake input except agent code (update-skills) and the pinned kokoro
 update-flake:
   #!/usr/bin/env bash
   set -euo pipefail
   mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[]' flake.lock \
-    | grep -Ev '^(mattpocockSkills|nixpkgs-kokoro|superpowers)$')
+    | grep -Ev '^(agentStuff|mattpocockSkills|nixpkgs-kokoro|superpowers)$')
   nix flake update "${inputs[@]}"
 
 # update flake inputs and prebuilt tools; review the diff, then just check / just rebuild
