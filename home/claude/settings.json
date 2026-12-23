@@ -74,9 +74,6 @@
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
   },
-  "enabledPlugins": {
-    "superpowers@claude-plugins-official": true
-  },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
       "source": {

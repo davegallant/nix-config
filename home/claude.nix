@@ -3,6 +3,7 @@
   pkgs,
   hostname,
   mattpocockSkills,
+  superpowers,
   ...
 }:
 let
@@ -53,6 +54,10 @@ in
     source = skills;
     recursive = true;
   };
+
+  # A plugin in the skills directory loads with its hooks, so Claude uses the same
+  # flake-locked superpowers as Codex and pi instead of a marketplace install.
+  home.file.".claude/skills/superpowers".source = superpowers;
 
   # Keep machine-specific MCP permissions in the untracked private overlay.
   # Merge two JSON files (deep merge, second overrides first) into a target.
