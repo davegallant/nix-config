@@ -3,13 +3,16 @@
   stdenv,
   fetchurl,
 }:
+let
+  version = "1.4.0";
+in
 stdenv.mkDerivation {
   pname = "unity-cli";
-  version = "1.0.0-beta.5";
+  inherit version;
 
   src = fetchurl {
-    url = "https://public-cdn.cloud.unity3d.com/hub/prod/cli/1.0.0-beta.5/unity-linux-x64";
-    hash = "sha256-f7Dtvi5siJ04sJgsAwcThV7cqCw82gF1iwvVCj/9NWo=";
+    url = "https://public-cdn.cloud.unity3d.com/hub/prod/cli/${version}/unity-linux-x64";
+    hash = "sha256-GZmvQIPJsibl19VePBHkUy9IeCcVFs4DP9+HbAQkfZE=";
   };
 
   dontUnpack = true;

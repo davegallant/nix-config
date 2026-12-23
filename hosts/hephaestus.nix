@@ -7,7 +7,7 @@
   ...
 }:
 let
-  unityCli = pkgs.callPackage ../pkgs/unity-cli.nix { };
+  unityCli = pkgs.callPackage ../home/unity-cli/package.nix { };
   mcpelauncherClient = unstable.mcpelauncher-client.overrideAttrs (_: {
     version = "1.8.7-qt6";
     src = unstable.fetchFromGitHub {

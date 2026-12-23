@@ -49,7 +49,7 @@ main outputs to Cachix.
 just update               # flake inputs + prebuilt tools; review, then rebuild
 just update-flake         # every flake input except agent code (update-skills) and pinned kokoro
 just update-tools         # every prebuilt tool (home/*/update-hashes.sh), in parallel
-just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, pi, vpngate
+just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, pi, unity-cli, vpngate
 just update-skills        # bump agentStuff + mattpocockSkills + superpowers; review before rebuilding
 ```
 

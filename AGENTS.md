@@ -75,7 +75,6 @@ session to take effect.
 - `hosts/*.nix`: host-specific settings.
 - `home/`: home-manager modules.
 - `packages.nix`: shared package set.
-- `pkgs/`: derivations a host installs as system packages (`callPackage` from `hosts/*.nix`).
 - `home/<tool>/package.nix`: prebuilt tools, each with an `update-hashes.sh` behind
   `just update-tool <tool>`. Adding the script is enough: `update-tools`, `update`, and
   `commit-update` discover it by glob. `just update` also updates the flake lock.
