@@ -13,7 +13,7 @@
     pkgs.bitwarden-cli
     (pkgs.callPackage ../home/vpngate/package.nix { })
     unstable.argocd
-    unstable.talosctl
+    (unstable.callPackage ../home/talosctl/package.nix { })
     pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 

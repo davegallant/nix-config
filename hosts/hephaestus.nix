@@ -155,7 +155,7 @@ in
     bitwarden-desktop
     bitwarden-cli
     unstable.argocd
-    unstable.talosctl
+    (unstable.callPackage ../home/talosctl/package.nix { })
     pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default
     unstable.signal-desktop
     unstable.umu-launcher
