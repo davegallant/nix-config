@@ -19,7 +19,6 @@
 
   home-manager.users.${username}.imports = [
     ../home/retroarch.nix
-    ../home/ryujinx.nix
   ];
 
   system.defaults.dock = {
