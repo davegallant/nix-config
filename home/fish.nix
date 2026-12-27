@@ -99,6 +99,14 @@
         cr = "lobby $argv";
         # PR dashboard (gh-dash)
         prs = "gh-dash $argv";
+        # kubecolor buffers by line, which hides the delete confirmation prompt
+        kubecolor = ''
+          if contains -- delete $argv
+            command kubectl $argv
+          else
+            command kubecolor $argv
+          end
+        '';
         kdebug = "kubectl run debug-(random) --image=nicolaka/netshoot --restart=Never -it --rm -- bash";
         kdesc = ''
           set pod (kubectl get pods -o name | fzf)
