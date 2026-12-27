@@ -58,7 +58,7 @@ generated and denied for editing): a deny list for force pushes and credential
 reads, and `ask` rules for `git push`, git commands that discard local work, and the
 `fj` write commands. `~/.claude/settings.private.json` adds machine-specific rules, including
 `ask` rules for MCP tools that change production; activation concatenates its
-`deny` and `ask` lists onto the base ones. Changes need `just rebuild` plus a new
+`permissions` and `autoMode` lists onto the base ones. Changes need `just rebuild` plus a new
 session to take effect.
 
 - Deny patterns match anywhere in a compound command, and `*` spans spaces. One

@@ -62,8 +62,9 @@ in
   # Keep machine-specific MCP permissions in the untracked private overlay.
   # Merge two JSON files (deep merge, second overrides first) into a target.
   # If the overlay is missing, fall back to the base unchanged. jq's `*`
-  # replaces arrays, so allow, deny and ask lists are concatenated: an overlay can add
-  # rules but never drop the base ones.
+  # replaces arrays, so the permissions and autoMode lists are concatenated: an overlay
+  # can add rules but never drop the base ones. Only autoMode lists that a file sets are
+  # written, because an empty one would replace Claude's built-in defaults.
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mergeJson() {
       local target="$1" base="$2" overlay="$3"
@@ -79,6 +80,8 @@ in
               (($base.permissions.deny // []) + ($overlay.permissions.deny // []) | unique)
           | .permissions.ask =
               (($base.permissions.ask // []) + ($overlay.permissions.ask // []) | unique)
+          | reduce (($overlay.autoMode // {}) | to_entries[] | select(.value | type == "array")) as $e
+              (.; .autoMode[$e.key] = (($base.autoMode[$e.key] // []) + $e.value | unique))
         ' "$base" "$overlay" > "$tmp"
       elif [ -f "$overlay" ]; then
         cp "$overlay" "$tmp"
