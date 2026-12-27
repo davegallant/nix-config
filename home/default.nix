@@ -22,6 +22,7 @@ in
     ./gh-dash.nix
     ./hunk.nix
     ./k9s.nix
+    ./kubectl.nix
     ./litra-autotoggle.nix
     ./nix-search.nix
     ./nixvim.nix
