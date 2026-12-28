@@ -8,6 +8,7 @@
 }:
 let
   unityCli = pkgs.callPackage ../home/unity-cli/package.nix { };
+  lichii = pkgs.callPackage ../home/lichii/package.nix { };
   mcpelauncherClient = unstable.mcpelauncher-client.overrideAttrs (_: {
     version = "1.8.8-qt6";
     src = unstable.fetchFromGitHub {
@@ -161,6 +162,7 @@ in
     unstable.umu-launcher
     unityhub
     unityCli
+    lichii
     # AirPods features on Linux (listening modes, battery, ear detection).
     librepods
     prismlauncher # Minecraft: Java Edition launcher, bundles its own JDKs
