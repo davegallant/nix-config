@@ -19,7 +19,7 @@ Nix Flake configuration for NixOS and macOS, with home-manager and nixvim.
 
 - Format Nix changes with `just fmt`; check without rewriting via `just fmt-check`.
   `nix run .#formatter` fails — `formatter` is per-system, so it needs a system suffix.
-- Before committing, run `just check`: format check, lint, pi tests, and
+- Before committing, run `just check`: format check, lint, tests, and
   `nix flake check --no-build --all-systems`. Without `--all-systems`, a Mac skips
   hephaestus as an incompatible system. `nix-instantiate --parse` is syntax-only and
   misses undefined variables after a refactor.
@@ -27,7 +27,7 @@ Nix Flake configuration for NixOS and macOS, with home-manager and nixvim.
   (staging is enough, no commit) before any `nix eval`, `nix build`, or
   `nix flake check`, or evaluation fails with `Path 'X' ... is not tracked by Git`.
   Use `just eval-host <host>` to eval any host's config without building, from either OS.
-- Do not run Nix builds or rebuilds inside the Pi harness (`nix build`, `just rebuild`, `nixos-rebuild`, or `darwin-rebuild`). Ask the user to run builds outside the harness.
+- Do not run Nix builds or rebuilds inside the opencode harness (`nix build`, `just rebuild`, `nixos-rebuild`, or `darwin-rebuild`). Ask the user to run builds outside the harness.
 - See [docs/agent-reference.md](docs/agent-reference.md) for rebuild, maintenance, and merge commands.
 
 ## Agent Shell
@@ -80,9 +80,8 @@ session to take effect.
   `just update-tool <tool>`. Adding the script is enough: `update-tools`, `update`, and
   `commit-update` discover it by glob. `just update` also updates the flake lock.
   Shared builders and helpers live in `home/lib/`.
-- `home/pi/`: pi extensions (TypeScript); tests in `home/pi/tests/` run via `just test`.
 - `home/tests/`: tests for the scripts in `home/`, also run via `just test`.
-- `home/skills/<name>/SKILL.md`: agent skills for Claude, Codex, and pi. Line 1 must be
+- `home/skills/<name>/SKILL.md`: agent skills for Claude, Codex, and opencode. Line 1 must be
   the opening `---` of the frontmatter, and `name` must match the directory.
 
 ## Nix Conventions
@@ -103,9 +102,9 @@ session to take effect.
   that walk a directory for manifests may ignore symlinked files (Codex does) — for
   those, use a `home.activation` entry that `cp -rL`s from the store (see `home/codex.nix`).
   Renaming such a file to disable it is undone by the next activation.
-- `pi`, `claude`, and `codex` are prebuilt packages that vendor their own docs in the
-  nix store; grep those rather than guessing upstream doc URLs. Note `pi` on `PATH` is
-  a `writeShellScriptBin` wrapper — the real package is the store path it `exec`s.
+- `claude` and `codex` are prebuilt packages that vendor their own docs in the
+  nix store; grep those rather than guessing upstream doc URLs. `opencode` comes
+  from nixpkgs-unstable; its config schema is `share/config.json` in its store path.
 
 ## Commits
 

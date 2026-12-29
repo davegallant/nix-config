@@ -1,4 +1,4 @@
-# Global instructions for Codex and pi, joined into one AGENTS.md. Claude links the
+# Global instructions for Codex and opencode, joined into one AGENTS.md. Claude links the
 # whole home/instructions directory instead, including the Claude-only voice.md.
 { pkgs }:
 pkgs.concatText "AGENTS.md" [

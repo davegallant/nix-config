@@ -3,8 +3,8 @@
 # that pulls prebuilt tarballs from a GitHub release.
 #
 # Usage: update-github-hashes.sh <repo> <asset-prefix> <package.nix> [VERSION]
-#   repo          owner/name, e.g. badlogic/pi-mono
-#   asset-prefix  release asset basename prefix, e.g. "pi" or "hunkdiff".
+#   repo          owner/name, e.g. modem-dev/hunk
+#   asset-prefix  release asset basename prefix, e.g. "hunkdiff".
 #                 Expects assets named:
 #                   <prefix>-linux-x64.tar.gz
 #                   <prefix>-darwin-arm64.tar.gz

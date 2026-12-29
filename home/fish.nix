@@ -201,7 +201,7 @@
         kns = "kubens";
         l = "eza -la --git --group-directories-first";
         m = "make";
-        pi-review = "pi --tools read,grep,find,ls -p";
+        oc = "opencode";
         tf = "terraform";
         tree = "eza --tree";
         v = "nvim";

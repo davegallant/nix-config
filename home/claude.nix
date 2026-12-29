@@ -56,7 +56,7 @@ in
   };
 
   # A plugin in the skills directory loads with its hooks, so Claude uses the same
-  # flake-locked superpowers as Codex and pi instead of a marketplace install.
+  # flake-locked superpowers as Codex and opencode instead of a marketplace install.
   home.file.".claude/skills/superpowers".source = superpowers;
 
   # Keep machine-specific MCP permissions in the untracked private overlay.

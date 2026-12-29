@@ -2,10 +2,6 @@
   description = "nixos and macos configurations";
 
   inputs = {
-    agentStuff = {
-      url = "github:mitsuhiko/agent-stuff";
-      flake = false;
-    };
     lobby = {
       url = "github:davegallant/lobby";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -94,7 +90,7 @@
                   inputs.nixvim.homeModules.nixvim
                 ];
                 extraSpecialArgs = {
-                  inherit (inputs) agentStuff lobby nixpkgs-kokoro;
+                  inherit (inputs) lobby nixpkgs-kokoro;
                   inherit
                     unstable
                     bravePkgs
@@ -139,7 +135,7 @@
               gnused
               just
               nixfmt
-              # runs the pi extension and home script tests (`just test`)
+              # runs the home script tests (`just test`)
               nodejs
               shellcheck
               shfmt

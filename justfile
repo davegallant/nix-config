@@ -48,9 +48,9 @@ lint:
   # --others also covers new scripts that git does not track yet
   shellcheck $(git ls-files --cached --others --exclude-standard '*.sh')
 
-# run the pi extension and home script tests (Node strips the TypeScript types itself)
+# run the home script tests
 test:
-  node --test home/pi/tests/*.test.mjs home/tests/*.test.mjs
+  node --test home/tests/*.test.mjs
 
 # everything to run before committing: format check, lint, tests, and eval of every host
 check: fmt-check lint test
@@ -119,9 +119,9 @@ update-tools:
   done
   if ((${#failed[@]})); then echo "failed: ${failed[*]}" >&2; exit 1; fi
 
-# update the agent skill and pi extension inputs; review the upstream diff before rebuilding
+# update the agent skill inputs; review the upstream diff before rebuilding
 update-skills:
-  nix flake update agentStuff mattpocockSkills superpowers
+  nix flake update mattpocockSkills superpowers
   git diff flake.lock
 
 # update every flake input except agent code (update-skills) and the pinned kokoro
@@ -129,7 +129,7 @@ update-flake:
   #!/usr/bin/env bash
   set -euo pipefail
   mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[]' flake.lock \
-    | grep -Ev '^(agentStuff|mattpocockSkills|nixpkgs-kokoro|superpowers)$')
+    | grep -Ev '^(mattpocockSkills|nixpkgs-kokoro|superpowers)$')
   nix flake update "${inputs[@]}"
 
 # update flake inputs and prebuilt tools; review the diff, then just check / just rebuild

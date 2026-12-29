@@ -1,5 +1,5 @@
 # The user-level skill set shared by Claude Code (claude.nix), Codex
-# (codex.nix), and pi (which rides codex's copy): the skills in home/skills plus
+# (codex.nix), and opencode (which rides codex's copy): the skills in home/skills plus
 # a few cherry-picked from mattpocock/skills and flattened out of its category
 # directories. Most of that repo overlaps skills we already have, so only the
 # ones listed below are pulled in. It is a flake input that

@@ -1,6 +1,5 @@
 ---
 description: Verify a change works by exercising it end-to-end
-argument-hint: "[what changed]"
 ---
 Verify that the recent change actually works by exercising it end-to-end — don't rely on tests or typecheck alone.
 

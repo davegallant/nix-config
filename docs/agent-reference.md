@@ -23,7 +23,7 @@ nix build .#darwinConfigurations.kratos.config.system.build.toplevel
 nix build .#darwinConfigurations.helios.config.system.build.toplevel
 ```
 
-Do not run these commands inside the Pi harness.
+Do not run these commands inside the opencode harness.
 
 ## Validation
 
@@ -37,10 +37,10 @@ just eval-host hephaestus   # one host's drvPath; works across OSes
 `nix develop -c just check`), which provides `deadnix` and `statix`.
 `just lint` runs `deadnix`, `statix`, and ShellCheck for shell scripts.
 `statix.toml` disables `repeated_keys` because this repository deliberately
-uses flat dot-notation for simple option assignments. `just test` runs the pi
-extension tests and the `home/tests/` script tests with Node's built-in runner; Node strips the TypeScript types.
+uses flat dot-notation for simple option assignments. `just test` runs the
+`home/tests/` script tests with Node's built-in runner.
 
-CI checks formatting, lints, runs the pi tests, builds all three hosts, and pushes
+CI checks formatting, lints, runs the tests, builds all three hosts, and pushes
 main outputs to Cachix.
 
 ## Maintenance
@@ -49,12 +49,12 @@ main outputs to Cachix.
 just update               # flake inputs + prebuilt tools; review, then rebuild
 just update-flake         # every flake input except agent code (update-skills) and pinned kokoro
 just update-tools         # every prebuilt tool (home/*/update-hashes.sh), in parallel
-just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, pi, unity-cli, vpngate
-just update-skills        # bump agentStuff + mattpocockSkills + superpowers; review before rebuilding
+just update-tool TOOL [VERSION]   # one tool by home/ dir name: claude, codex, hunk, litra-autotoggle, unity-cli, vpngate
+just update-skills        # bump mattpocockSkills + superpowers; review before rebuilding
 ```
 
 `just update` bumps everything at once; the single-tool recipes bump one thing.
-The skill and pi extension inputs are bumped by hand only, with `just update-skills`.
+The skill inputs are bumped by hand only, with `just update-skills`.
 
 Routine changes go straight to `main`. For a PR, a human squash-merges it with
 the latest `nvd` diff attached; agents do not run this:

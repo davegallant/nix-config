@@ -27,7 +27,7 @@ in
     ./nix-search.nix
     ./nixvim.nix
     ./ollama.nix
-    ./pi.nix
+    ./opencode.nix
     ./tmux.nix
     ./voice.nix
   ];
@@ -35,8 +35,9 @@ in
   home.stateVersion = "26.05";
 
   home.packages = [
-    # Live and past Claude, Codex and pi sessions in one TUI (`cr`)
+    # Live and past Claude and Codex sessions in one TUI (`cr`)
     lobby.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkgs.nodejs
   ];
 
   services = {
@@ -57,7 +58,7 @@ in
     # installs whose dependency install scripts are not allow-listed.
     npm = {
       enable = true;
-      package = null; # nodejs comes from pi.nix
+      package = null; # nodejs is installed below
       settings = {
         min-release-age = 7;
         strict-allow-scripts = true;

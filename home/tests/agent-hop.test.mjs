@@ -34,7 +34,7 @@ function hop(t, args, options = {}) {
   stub("uname", `echo ${os}`);
   stub("claude", `${record("claude")}\nprintf '%s\\n' "$STUB_CLAUDE_OUT"\nexit ${claude}`);
   stub("codex", record("codex"));
-  stub("pi", record("pi"));
+  stub("opencode", record("opencode"));
   stub("osascript", `${record("osascript")}\ncat >/dev/null`);
   if (ghostty !== null) stub("ghostty", `${record("ghostty")}\nexit ${ghostty}`);
 
@@ -87,7 +87,8 @@ function assertLauncherDelivers(run, agent, launcher) {
   const env = { ...run.childEnv, PATH: `${run.bin}-missing` };
   const launched = spawnSync(join(run.bin, "bash"), [launcher], { env, encoding: "utf8" });
   assert.equal(launched.stderr, "");
-  assert.deepEqual(run.calls(agent).slice(before.length), [run.repo, prompt]);
+  const flags = agent === "opencode" ? ["--prompt"] : [];
+  assert.deepEqual(run.calls(agent).slice(before.length), [run.repo, ...flags, prompt]);
   assert.deepEqual(readdirSync(run.tmp), []);
 }
 
@@ -144,7 +145,7 @@ for (const [name, options] of [
   });
 }
 
-for (const agent of ["codex", "pi"]) {
+for (const agent of ["codex", "opencode"]) {
   test(`linux ${agent} runs directly in a tab`, (t) => {
     const run = hop(t, ["--agent", agent]);
     assert.equal(run.status, 0, run.stderr);
@@ -207,7 +208,7 @@ function assertRexTab(run, agent) {
   assertLauncherDelivers(run, agent, args.at(-1));
 }
 
-for (const agent of ["claude", "codex", "pi"]) {
+for (const agent of ["claude", "codex", "opencode"]) {
   test(`rex runs ${agent} directly in a tab`, (t) => {
     const run = hop(t, ["--agent", agent], { os: "Darwin", rex: 0 });
     assert.equal(run.calls("claude"), null);

@@ -1,6 +1,5 @@
 ---
 description: Investigate, then produce a step-by-step plan before writing code
-argument-hint: "[task]"
 ---
 Think hard and produce a concrete implementation plan BEFORE changing any code.
 

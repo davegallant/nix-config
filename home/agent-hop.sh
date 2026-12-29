@@ -5,7 +5,7 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: agent-hop [--agent claude|codex|pi] [--tab|--bg] <owner/repo|path> <prompt>
+Usage: agent-hop [--agent claude|codex|opencode] [--tab|--bg] <owner/repo|path> <prompt>
 
   --agent  agent to start (default: claude)
   --tab    open a tab running the agent (default inside Ghostty, and inside Rex
@@ -50,7 +50,9 @@ prompt="$2"
 [[ -n "$prompt" ]] || usage
 
 case "$agent" in
-claude | codex | pi) ;;
+claude | codex) prompt_flag="" ;;
+# opencode reads a positional argument as the directory to start in.
+opencode) prompt_flag="--prompt" ;;
 *)
   echo "agent-hop: unknown agent '$agent'" >&2
   exit 2
@@ -132,7 +134,7 @@ $path_line
 cd $(printf '%q' "$dir") || exit 1
 prompt="\$(cat $(printf '%q' "$tmp/prompt"))"
 rm -rf $(printf '%q' "$tmp")
-exec $agent "\$prompt"
+exec $agent $prompt_flag "\$prompt"
 EOF
   chmod +x "$launcher"
 

@@ -1,6 +1,5 @@
 ---
 description: Review pending changes for security vulnerabilities
-argument-hint: "[focus]"
 ---
 Perform a security review of the pending changes on the current branch.
 

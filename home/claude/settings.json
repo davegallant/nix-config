@@ -55,7 +55,7 @@
       "Read(~/.netrc)",
       "Read(~/.npmrc)",
       "Read(~/.password-store/**)",
-      "Read(~/.pi/agent/auth.json)",
+      "Read(~/.local/share/opencode/auth.json)",
       "Read(~/.ssh/**)",
       "Read(~/.terraform.d/**)",
       "Read(~/Library/Keychains/**)",

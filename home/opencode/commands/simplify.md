@@ -1,6 +1,5 @@
 ---
 description: Cleanup-only review of changed code (reuse, simplification, efficiency)
-argument-hint: "[target]"
 ---
 Review the changed code for cleanup opportunities and apply the fixes. Quality only — do NOT hunt for bugs.
 
