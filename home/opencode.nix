@@ -20,6 +20,9 @@ in
   # A file link, since programs.opencode.context takes a string or path, not a derivation.
   xdg.configFile."opencode/AGENTS.md".source = import ./lib/instructions.nix { inherit pkgs; };
 
+  # Rust TUI preview (`oc`); it bundles its own server and reads the same config.
+  home.packages = [ (pkgs.callPackage ./opencode-native/package.nix { }) ];
+
   programs.opencode = {
     enable = true;
     package = unstable.opencode;

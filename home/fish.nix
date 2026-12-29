@@ -201,7 +201,7 @@
         kns = "kubens";
         l = "eza -la --git --group-directories-first";
         m = "make";
-        oc = "opencode";
+        oc = "opencode-native";
         tf = "terraform";
         tree = "eza --tree";
         v = "nvim";
