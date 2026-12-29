@@ -40,7 +40,7 @@ in
       if pkgs.stdenv.hostPlatform.isDarwin then
         "no-system,no-audio,attention,title,border"
       else
-        "no-system,no-audio"
+        "no-system,no-audio,no-attention"
     }
     unfocused-split-opacity = 0.85
 
