@@ -32,6 +32,9 @@
       LockOnResume=true
       LockGrace=5
       Timeout=10
+
+      [Authenticators]
+      Fingerprint=false
     '';
   };
 }
