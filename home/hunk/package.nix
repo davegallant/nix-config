@@ -3,17 +3,17 @@
   callPackage,
 }:
 let
-  version = "0.26.0";
+  version = "0.27.0";
 
   assets = {
     x86_64-linux = {
       url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-linux-x64.tar.gz";
-      hash = "sha256-PtmrS1rX+m8poNSSVrYCaWjtVPt1biJO19w5LOGsUsA=";
+      hash = "sha256-I/7HKjJgrwwBiuMczNtCz7KQj9H4qyCzwDaVS6q8aqw=";
       sourceRoot = "hunkdiff-linux-x64";
     };
     aarch64-darwin = {
       url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-darwin-arm64.tar.gz";
-      hash = "sha256-pURE5Nr62+Y+8iIaTZGsrdn/n/Zxcb7IimvS9nuNVUM=";
+      hash = "sha256-EGjm0llMzNcOuR9tkD4QjBMSC7hV0p5MEYigNl3jIGc=";
       sourceRoot = "hunkdiff-darwin-arm64";
     };
   };
