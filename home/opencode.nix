@@ -65,7 +65,7 @@ in
     # Skills aren't declared here: opencode discovers ~/.agents/skills, which
     # codex.nix materializes (see home/lib/skillset.nix).
     settings = {
-      model = if onKratos then "litellm/gpt-6.2-sol" else "openrouter/openai/gpt-6-luna";
+      model = if onKratos then "litellm/gpt-6.2-sol" else "openai/gpt-6-luna";
       update = "disable";
       share = "disabled";
 
