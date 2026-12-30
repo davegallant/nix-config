@@ -35,7 +35,7 @@ in
     # Skills aren't declared here: opencode discovers ~/.agents/skills, which
     # codex.nix materializes (see home/lib/skillset.nix).
     settings = {
-      model = "openrouter/anthropic/claude-haiku-5.5";
+      model = if onKratos then "litellm/gpt-6.2-sol" else "openrouter/openai/gpt-6-luna";
       update = "disable";
       share = "disabled";
       providers = {
@@ -78,7 +78,8 @@ in
           env = [ "LITELLM_API_KEY" ];
           settings.baseURL = "{env:LITELLM_BASE_URL}/v1";
           models = {
-            gpt-6-luna = mkModel "GPT-6 Luna (litellm)" 1050000 128000;
+            "gpt-6.2-sol" = mkModel "GPT-6.2 Sol (litellm)" 922000 128000;
+            gpt-6-luna = mkModel "GPT-6 Luna (litellm)" 922000 128000;
             gemini-4-argon = mkModel "Gemini 4 Argon (litellm)" 1048576 65536;
           };
         };
