@@ -6,6 +6,7 @@
   fetchurl,
   unzip,
   autoPatchelfHook,
+  wayland,
 }:
 let
   version = "0.1.0-preview.10";
@@ -61,6 +62,8 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [ unzip ] ++ lib.optionals stdenv.hostPlatform.isElf [ autoPatchelfHook ];
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.libgcc ];
+  # OpenTUI loads libwayland-client.so.0 dynamically for clipboard access.
+  runtimeDependencies = lib.optionals stdenv.hostPlatform.isLinux [ (lib.getLib wayland) ];
 
   env = {
     OPENCODE_VERSION = version;
