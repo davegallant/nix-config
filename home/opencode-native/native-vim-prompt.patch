@@ -212,7 +212,7 @@ diff --git a/packages/cli-rs/crates/tui/src/prompt/vim.rs b/packages/cli-rs/crat
 new file mode 100644
 --- /dev/null
 +++ b/packages/cli-rs/crates/tui/src/prompt/vim.rs
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,175 @@
 +//! A small Vim editing subset for the full-screen prompt.
 +
 +use opencode_tui_ui::prompt_input;
@@ -275,6 +275,14 @@ new file mode 100644
 +            }
 +            (false, 'u') => EditorAction::Undo,
 +            (false, 'i') => return Some(Self::Insert),
++            (false, 'a') => {
++                let text = textarea.text();
++                let at = prompt_input::index_at(textarea, textarea.cursor_offset());
++                if at < text.len() && !text[at..].starts_with('\n') {
++                    textarea.perform(EditorAction::MoveRight);
++                }
++                return Some(Self::Insert);
++            }
 +            (false, 'd') => return Some(Self::Delete),
 +            (false, 'j') => EditorAction::MoveDown,
 +            (false, 'k') => EditorAction::MoveUp,
@@ -470,7 +478,7 @@ new file mode 100644
 +
 +Set `"prompt": { "vim": true }` in `cli.json` to enable Vim editing in the native full-screen prompt. The prompt
 +starts in Insert mode. Press `Esc` for Normal mode and `i` to return to Insert mode. Normal mode supports `h`, `j`,
-+`k`, `l`, `w`, `b`, `e`, `0`, `$`, `x`, `u`, `dd`, `dw`, `db`, `de`, `d$`, and `D`. Vertical motion follows wrapped rows.
++`k`, `l`, `w`, `b`, `e`, `0`, `$`, `x`, `u`, `dd`, `dw`, `db`, `de`, `d$`, and `D`. Use `a` to insert after the cursor.
 +
 +Dialogs, autocomplete, session interruption, and existing shortcuts keep their bindings. Shell mode and `mini`
 +use their existing editing behavior. The TypeScript client ignores this native-only setting.
