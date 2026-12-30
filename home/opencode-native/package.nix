@@ -60,6 +60,7 @@ rustPlatform.buildRustPackage {
   ];
 
   nativeBuildInputs = [ unzip ] ++ lib.optionals stdenv.hostPlatform.isElf [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.libgcc ];
 
   env = {
     OPENCODE_VERSION = version;
