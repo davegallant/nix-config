@@ -144,7 +144,7 @@ commit-update message="chore(deps): update flake inputs and package versions":
   for script in home/*/update-hashes.sh; do paths+=("${script%update-hashes.sh}package.nix"); done
   git diff --stat -- "${paths[@]}"
   git add -- "${paths[@]}"
-  git commit -m "{{message}}"
+  git commit --only -m "{{message}}" -- "${paths[@]}"
 
 # squash-merge current branch's PR with nvd diff in body
 merge-pr:

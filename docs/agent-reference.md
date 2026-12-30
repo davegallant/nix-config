@@ -43,6 +43,13 @@ uses flat dot-notation for simple option assignments. `just test` runs the
 CI checks formatting, lints, runs the tests, builds all three hosts, and pushes
 main outputs to Cachix.
 
+## OpenCode on kratos
+
+Use `/connect` → **LiteLLM** to save the gateway URL and sign in, or choose
+**LiteLLM API key** if the proxy uses a key. The shared OpenCode service uses
+this connection for the default Sol model; it does not need credentials from
+an interactive Fish shell.
+
 ## Maintenance
 
 ```sh

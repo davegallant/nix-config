@@ -38,6 +38,71 @@ in
       model = if onKratos then "litellm/gpt-6.2-sol" else "openrouter/openai/gpt-6-luna";
       update = "disable";
       share = "disabled";
+
+      permissions = [
+        {
+          action = "external_directory";
+          resource = "*";
+          effect = "ask";
+        }
+      ]
+      ++
+        map
+          (resource: {
+            action = "shell";
+            inherit resource;
+            effect = "ask";
+          })
+          [
+            "git push *"
+            "git -C * push *"
+            "git reset *--hard*"
+            "git -C * reset *--hard*"
+            "git clean *"
+            "git -C * clean *"
+            "git checkout ."
+            "git checkout -- *"
+            "git checkout * -- *"
+            "git -C * checkout ."
+            "git -C * checkout *-- *"
+            "git restore *"
+            "git -C * restore *"
+            "git stash drop *"
+            "git stash clear *"
+            "fj dispatch *"
+            "fj pr-create *"
+            "fj comment *"
+          ]
+      ++
+        map
+          (resource: {
+            action = "read";
+            inherit resource;
+            effect = "deny";
+          })
+          [
+            "~/.aws/*"
+            "~/.azure/*"
+            "~/.claude.json"
+            "~/.codex/auth.json"
+            "~/.config/fish/private.fish"
+            "~/.config/fish/work.fish"
+            "~/.config/gcloud/*"
+            "~/.config/gh/*"
+            "~/.config/op/*"
+            "~/.docker/config.json"
+            "~/.gnupg/*"
+            "~/.local/share/opencode/auth.json"
+            "~/.netrc"
+            "~/.npmrc"
+            "~/.password-store/*"
+            "~/.ssh/*"
+            "~/.terraform.d/*"
+            "~/Library/Application Support/Bitwarden CLI/*"
+            "~/Library/Keychains/*"
+            "/etc/shadow"
+          ];
+
       providers = {
         # Deny by default: OpenRouter may only route to these US hosts, so no
         # request reaches a Chinese provider.
@@ -70,13 +135,8 @@ in
         };
       }
       // lib.optionalAttrs onKratos {
-        # The gateway URL and key come from the environment, keeping them out
-        # of this public repo.
+        # /connect saves the gateway URL and credentials for the shared server.
         litellm = {
-          name = "LiteLLM";
-          package = "@ai-sdk/openai";
-          env = [ "LITELLM_API_KEY" ];
-          settings.baseURL = "{env:LITELLM_BASE_URL}/v1";
           models = {
             "gpt-6.2-sol" = mkModel "GPT-6.2 Sol (litellm)" 922000 128000;
             gpt-6-luna = mkModel "GPT-6 Luna (litellm)" 922000 128000;
