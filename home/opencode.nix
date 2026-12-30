@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   unstable,
@@ -9,11 +10,6 @@ let
   onKratos = hostname == "kratos";
   ollamaModel = import ./lib/ollama.nix;
   ollamaBaseUrl = (import ./lib/ollama-endpoint.nix hostname).baseUrl;
-
-  mkModel = name: context: output: {
-    inherit name;
-    limit = { inherit context output; };
-  };
 in
 {
   # Global instructions, shared with Claude and Codex (voice.md is Claude-only).
@@ -22,6 +18,30 @@ in
 
   # Rust TUI preview (`oc`); it bundles its own server and reads the same config.
   home.packages = [ (pkgs.callPackage ./opencode-native/package.nix { }) ];
+
+  # Set a default in OpenCode's writable client config without overriding /themes.
+  home.activation.opencodeTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    seedOpencodeTheme() (
+      local cli="$1" source=/dev/null tmp
+      local jq=${lib.getExe pkgs.jq}
+
+      if [ -e "$cli" ]; then
+        if "$jq" -e '.theme.name != null' "$cli" >/dev/null; then
+          return
+        fi
+        source="$cli"
+      fi
+
+      mkdir -p "$(dirname "$cli")" || return
+      tmp=$(mktemp "$cli.XXXXXX") || return
+      trap 'rm -f -- "$tmp"' EXIT
+      "$jq" -s '(first // {})
+        | ."$schema" //= "https://opencode.ai/v2/cli.json"
+        | .theme.name = "tokyonight"' "$source" > "$tmp" || return
+      mv -f -- "$tmp" "$cli"
+    )
+    run seedOpencodeTheme ${lib.escapeShellArg "${config.xdg.configHome}/opencode/cli.json"}
+  '';
 
   programs.opencode = {
     enable = true;
@@ -127,20 +147,13 @@ in
             baseURL = ollamaBaseUrl;
             apiKey = "ollama";
           };
-          models.${ollamaModel.id} =
-            mkModel ollamaModel.name ollamaModel.contextWindow ollamaModel.maxTokens
-            // {
-              capabilities.input = ollamaModel.input;
+          models.${ollamaModel.id} = {
+            inherit (ollamaModel) name;
+            limit = {
+              context = ollamaModel.contextWindow;
+              output = ollamaModel.maxTokens;
             };
-        };
-      }
-      // lib.optionalAttrs onKratos {
-        # /connect saves the gateway URL and credentials for the shared server.
-        litellm = {
-          models = {
-            "gpt-6.2-sol" = mkModel "GPT-6.2 Sol (litellm)" 922000 128000;
-            gpt-6-luna = mkModel "GPT-6 Luna (litellm)" 922000 128000;
-            gemini-4-argon = mkModel "Gemini 4 Argon (litellm)" 1048576 65536;
+            capabilities.input = ollamaModel.input;
           };
         };
       };

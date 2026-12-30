@@ -1,5 +1,6 @@
 ---
 description: Investigate, then produce a step-by-step plan before writing code
+agent: plan
 ---
 Think hard and produce a concrete implementation plan BEFORE changing any code.
 
