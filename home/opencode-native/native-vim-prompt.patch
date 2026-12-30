@@ -1,0 +1,476 @@
+diff --git a/packages/cli-rs/crates/local/src/cli_config.rs b/packages/cli-rs/crates/local/src/cli_config.rs
+index 5977c244..1ecb77c6 100644
+--- a/packages/cli-rs/crates/local/src/cli_config.rs
++++ b/packages/cli-rs/crates/local/src/cli_config.rs
+@@ -227,7 +227,7 @@ section!(AttentionSounds {
+ section!(Attention { notifications: bool, sound: bool, volume: Volume, sound_pack: String, sounds: AttentionSounds });
+ section!(Diffs { source: DiffSource, wrap: DiffWrap, tree: bool, single: bool, fullscreen: bool, view: DiffView });
+ section!(Terminal { title: bool, copy: TerminalCopy, spinner: SpinnerStyle });
+-section!(Prompt { editor: bool, paste: PromptPaste, image_preview: bool, hints: bool });
++section!(Prompt { editor: bool, paste: PromptPaste, image_preview: bool, hints: bool, vim: bool });
+ section!(Session {
+     sidebar: Sidebar,
+     scrollbar: bool,
+diff --git a/packages/cli-rs/crates/tui/src/app.rs b/packages/cli-rs/crates/tui/src/app.rs
+index 4688f0f0..425f8699 100644
+--- a/packages/cli-rs/crates/tui/src/app.rs
++++ b/packages/cli-rs/crates/tui/src/app.rs
+@@ -846,6 +846,12 @@ fn route_keys(tui: &Rc<Tui>) {
+         tui.router.prune();
+         tui.keymap.keymap().set_focus(focus_path(cx.app()));
+         let result = tui.keymap.handle_key(key);
++        if (result.handled || result.stop_propagation || result.prevent_default)
++            && key.kind != opentui::input::KeyEventKind::Release
++            && let Some(prompt) = tui.prompt.current.borrow().upgrade()
++        {
++            prompt.cancel_vim_delete();
++        }
+         if result.prevent_default {
+             cx.prevent_default();
+         }
+diff --git a/packages/cli-rs/crates/tui/src/prompt/editor.rs b/packages/cli-rs/crates/tui/src/prompt/editor.rs
+index e21f28b6..0278c0f7 100644
+--- a/packages/cli-rs/crates/tui/src/prompt/editor.rs
++++ b/packages/cli-rs/crates/tui/src/prompt/editor.rs
+@@ -23,6 +23,7 @@ use super::draft::{Draft, Drafts};
+ use super::editor_context::{self, LabelState, Selection};
+ use super::history::{self, History};
+ use super::metadata::{self, Catalog, Display, Row};
++use super::vim::Vim;
+ 
+ use crate::prelude::*;
+ 
+@@ -298,6 +299,7 @@ pub struct Inner {
+     pill_slot: View,
+     quiet_pill: OnceCell<Rc<crate::routes::session::quiet::Pill>>,
+     pub(crate) mode: Cell<Mode>,
++    vim: Cell<Vim>,
+     pub(crate) placeholder: Cell<usize>,
+     pub(crate) prompt: RefCell<Value>,
+     /// Counts restores and resets, so kept files read again for an earlier draft are not put in this one.
+@@ -543,6 +545,7 @@ pub fn mount(tui: &Tui, session: Option<&SessionID>) -> Prompt {
+         pill_slot,
+         quiet_pill: OnceCell::new(),
+         mode: Cell::new(Mode::Normal),
++        vim: Cell::new(Vim::Insert),
+         placeholder: Cell::new(rand::random::<u32>() as usize),
+         prompt: RefCell::new(empty_prompt()),
+         restores: Cell::new(0),
+@@ -566,6 +569,7 @@ pub fn mount(tui: &Tui, session: Option<&SessionID>) -> Prompt {
+     // A click returns focus to the enabled prompt, including from a docked pane.
+     inner.textarea.on_mouse(bind!(inner, |prompt, cx, event| {
+         let MouseEventKind::Down(button) = event.kind else { return };
++        prompt.cancel_vim_delete();
+         let Some(tui) = prompt.tui.upgrade() else { return };
+         if prompt.disabled.get() || !crate::frame::session_interactive(&tui) {
+             cx.prevent_default();
+@@ -612,6 +616,9 @@ pub fn mount(tui: &Tui, session: Option<&SessionID>) -> Prompt {
+         }));
+     inner.layers.borrow_mut().push(mentions);
+     let settings = tui.settings.subscribe(bind!(inner, |inner, tui| {
++        if tui.config().info.prompt.as_ref().and_then(|prompt| prompt.vim) != Some(true) {
++            inner.vim.set(Vim::Insert);
++        }
+         let cursor = crate::features::system_commands::cursor(&tui.config());
+         inner.textarea.cursor_style(cursor.0, cursor.1);
+         inner.staging.set_animations(opencode_tui_ui::motion::enabled(tui.config().info.animations));
+@@ -715,6 +722,7 @@ impl Inner {
+         self.kept.take();
+         self.parts.clear();
+         self.textarea.set_text("");
++        self.set_vim(Vim::Insert);
+         self.parts_changed();
+     }
+ 
+@@ -747,6 +755,9 @@ impl Inner {
+ 
+     pub(crate) fn set_mode(&self, mode: Mode) {
+         self.mode.set(mode);
++        if mode == Mode::Shell {
++            self.vim.set(Vim::Insert);
++        }
+         if let Some(tui) = self.tui.upgrade() {
+             self.refresh(&tui);
+         }
+@@ -768,6 +779,20 @@ impl Inner {
+         self.app.focused().is_some_and(|widget| widget.id() == self.textarea.id())
+     }
+ 
++    fn set_vim(&self, mode: Vim) {
++        if self.vim.replace(mode).normal() != mode.normal()
++            && let Some(tui) = self.tui.upgrade()
++        {
++            self.refresh(&tui);
++        }
++    }
++
++    pub(crate) fn cancel_vim_delete(&self) {
++        if self.vim.get() == Vim::Delete {
++            self.vim.set(Vim::Normal);
++        }
++    }
++
+     pub(crate) fn session_info(&self, tui: &Tui) -> Option<SessionInfo> {
+         let session = self.session.as_ref()?;
+         tui.data.read(|state| state.session(session).cloned())
+@@ -900,7 +925,7 @@ impl Inner {
+             opencode_tui_ui::theme::tint(theme.border.base, highlight, if display.agent.is_some() { 1.0 } else { 0.0 });
+         self.frame.border_color(border);
+         self.bottom.border_color(border);
+-        self.metadata.set(&theme, mode, &display, highlight, self.app.size().0);
++        self.metadata.set(&theme, mode, &display, highlight, self.app.size().0, self.vim.get().normal());
+         if self.session.is_none() {
+             self.textarea.placeholder(self.placeholder_text());
+         }
+@@ -1151,7 +1176,34 @@ pub(crate) fn border_chars(vertical: char, bottom_left: char, horizontal: char)
+ }
+ 
+ fn connect(inner: &Rc<Inner>) {
++    // The app keymap runs first. Vim only handles the keys left for this textarea.
++    inner.textarea.on_key(bind!(inner, |prompt, cx, key| {
++        let Some(tui) = prompt.tui.upgrade() else { return };
++        if cx.is_default_prevented()
++            || tui.config().info.prompt.as_ref().and_then(|prompt| prompt.vim) != Some(true)
++            || prompt.mode.get() == Mode::Shell
++            || !prompt.submittable(&tui)
++            || !prompt.focused()
++            || tui.dialogs.is_open()
++            || prompt.autocomplete.get().is_some_and(|complete| complete.visible().is_some())
++        {
++            return;
++        }
++        if let Some(mode) = prompt.vim.get().key(&prompt.textarea, key) {
++            prompt.set_vim(mode);
++            cx.prevent_default();
++            cx.stop_propagation();
++        } else if key.kind != opentui::input::KeyEventKind::Release {
++            prompt.cancel_vim_delete();
++        }
++    }));
++    inner.textarea.on_focus(bind!(inner, |prompt, _, focused| {
++        if !focused {
++            prompt.cancel_vim_delete();
++        }
++    }));
+     inner.textarea.on_change(bind!(inner, |prompt, _, text| {
++        prompt.cancel_vim_delete();
+         prompt.prompt.borrow_mut()["text"] = Value::String(text.to_owned());
+         parts::sync(&prompt);
+         prompt.parts_changed();
+diff --git a/packages/cli-rs/crates/tui/src/prompt/metadata.rs b/packages/cli-rs/crates/tui/src/prompt/metadata.rs
+index 1785832a..9fb14622 100644
+--- a/packages/cli-rs/crates/tui/src/prompt/metadata.rs
++++ b/packages/cli-rs/crates/tui/src/prompt/metadata.rs
+@@ -173,8 +173,17 @@ impl Row {
+         self.measured.replace(Some(width)) != Some(width)
+     }
+ 
+-    pub fn set(&self, theme: &Theme, mode: Mode, display: &Display, highlight: Color, terminal_width: u16) {
+-        let spans: Vec<Span> = match mode {
++    pub fn set(
++        &self,
++        theme: &Theme,
++        mode: Mode,
++        display: &Display,
++        highlight: Color,
++        terminal_width: u16,
++        vim_normal: bool,
++    ) {
++        let label = "NORMAL  ";
++        let mut spans: Vec<Span> = match mode {
+             Mode::Shell => vec![display.agent.clone().unwrap_or_else(|| "Shell".into()).fg(highlight)],
+             Mode::Normal if display.agent.is_none() => Vec::new(),
+             Mode::Normal => {
+@@ -182,6 +191,7 @@ impl Row {
+                     || usize::from(terminal_width).saturating_sub(if terminal_width < 44 { 9 } else { 13 }),
+                     usize::from,
+                 );
++                let width = if vim_normal { width.saturating_sub(label.len()) } else { width };
+                 let layout = layout(width, terminal_width, display);
+                 let mut spans = Vec::new();
+                 if let Some(agent) = &layout.agent {
+@@ -212,6 +222,9 @@ impl Row {
+                 spans
+             }
+         };
++        if vim_normal {
++            spans.insert(0, label.fg(theme.text.muted));
++        }
+         self.text.set_text(spans);
+     }
+ }
+diff --git a/packages/cli-rs/crates/tui/src/prompt/mod.rs b/packages/cli-rs/crates/tui/src/prompt/mod.rs
+index 41adb0ed..d2f5dc15 100644
+--- a/packages/cli-rs/crates/tui/src/prompt/mod.rs
++++ b/packages/cli-rs/crates/tui/src/prompt/mod.rs
+@@ -12,3 +12,4 @@ pub mod paste;
+ pub mod shell;
+ pub mod stash;
+ pub mod submit;
++mod vim;
+diff --git a/packages/cli-rs/crates/tui/src/prompt/vim.rs b/packages/cli-rs/crates/tui/src/prompt/vim.rs
+new file mode 100644
+--- /dev/null
++++ b/packages/cli-rs/crates/tui/src/prompt/vim.rs
+@@ -0,0 +1,167 @@
++//! A small Vim editing subset for the full-screen prompt.
++
++use opencode_tui_ui::prompt_input;
++use opentui::input::KeyEventKind;
++use opentui::prelude::{EditorAction, KeyEvent, Textarea};
++use unicode_segmentation::UnicodeSegmentation;
++
++#[derive(Clone, Copy, PartialEq, Eq)]
++pub(super) enum Vim {
++    Insert,
++    Normal,
++    Delete,
++}
++
++impl Vim {
++    pub(super) fn normal(self) -> bool {
++        self != Self::Insert
++    }
++
++    /// Returns the next mode when the prompt consumes the key.
++    pub(super) fn key(self, textarea: &Textarea, key: &KeyEvent) -> Option<Self> {
++        if key.matches("escape") {
++            if self == Self::Insert {
++                let text = textarea.text();
++                let at = prompt_input::index_at(textarea, textarea.cursor_offset());
++                if at > 0 && !text[..at].ends_with('\n') {
++                    textarea.perform(EditorAction::MoveLeft);
++                }
++            }
++            return Some(Self::Normal);
++        }
++        if !self.normal() {
++            return None;
++        }
++        let character = key.text()?;
++        if character == 'd' && key.kind == KeyEventKind::Repeat {
++            return Some(self);
++        }
++        let delete = self == Self::Delete;
++        if matches!(character, 'w' | 'b' | 'e') {
++            word(textarea, character, delete);
++            clamp_cursor(textarea);
++            return Some(Self::Normal);
++        }
++        let action = match (delete, character) {
++            (true, 'd') => EditorAction::DeleteLine,
++            (true, '$') | (false, 'D') => EditorAction::DeleteToLineEnd,
++            (false, '0' | '$') => {
++                let text = textarea.text();
++                let at = prompt_input::index_at(textarea, textarea.cursor_offset());
++                // The editor's line actions cross rows if repeated at a boundary.
++                if character == '0' && at > 0 && !text[..at].ends_with('\n') {
++                    textarea.perform(EditorAction::LineHome);
++                }
++                if character == '$' && at < text.len() && !text[at..].starts_with('\n') {
++                    textarea.perform(EditorAction::LineEnd);
++                    clamp_cursor(textarea);
++                }
++                return Some(Self::Normal);
++            }
++            (false, 'u') => EditorAction::Undo,
++            (false, 'i') => return Some(Self::Insert),
++            (false, 'd') => return Some(Self::Delete),
++            (false, 'j') => EditorAction::MoveDown,
++            (false, 'k') => EditorAction::MoveUp,
++            (false, 'h' | 'l' | 'x') => {
++                let text = textarea.text();
++                let at = prompt_input::index_at(textarea, textarea.cursor_offset());
++                match character {
++                    'h' if !text[..at].ends_with('\n') => EditorAction::MoveLeft,
++                    'l' if !text[at..].starts_with('\n') => EditorAction::MoveRight,
++                    'x' if !text[at..].starts_with('\n') => EditorAction::Delete,
++                    _ => return Some(Self::Normal),
++                }
++            }
++            _ => return Some(Self::Normal),
++        };
++        textarea.perform(action);
++        clamp_cursor(textarea);
++        Some(Self::Normal)
++    }
++}
++
++fn clamp_cursor(textarea: &Textarea) {
++    let text = textarea.text();
++    let at = prompt_input::index_at(textarea, textarea.cursor_offset());
++    // A Normal cursor sits on a character, except on an empty line.
++    if (at == text.len() || text[at..].starts_with('\n')) && at > 0 && !text[..at].ends_with('\n') {
++        textarea.perform(EditorAction::MoveLeft);
++    }
++}
++
++#[derive(Clone, Copy, PartialEq, Eq)]
++enum WordClass {
++    Space,
++    Keyword,
++    Punctuation,
++}
++
++fn class(grapheme: &str) -> WordClass {
++    let first = grapheme.chars().next().unwrap_or(' ');
++    if first.is_whitespace() {
++        return WordClass::Space;
++    }
++    if first.is_alphanumeric() || first == '_' { WordClass::Keyword } else { WordClass::Punctuation }
++}
++
++fn word(textarea: &Textarea, motion: char, delete: bool) {
++    let text = textarea.text();
++    let cursor = textarea.cursor_offset();
++    let at = prompt_input::index_at(textarea, cursor);
++    let tail = &text[at..];
++    let mut forward = tail.grapheme_indices(true).peekable();
++    let destination = match motion {
++        'b' => {
++            let mut backward =
++                text[..at].grapheme_indices(true).rev().skip_while(|(_, grapheme)| class(grapheme) == WordClass::Space);
++            backward.next().map_or(0, |(start, first)| {
++                backward.take_while(|(_, grapheme)| class(grapheme) == class(first)).last().map_or(start, |(i, _)| i)
++            })
++        }
++        'w' => {
++            let current = forward.peek().map(|(_, grapheme)| class(grapheme));
++            let next = forward
++                .skip_while(|(_, grapheme)| Some(class(grapheme)) == current)
++                .find(|(_, grapheme)| class(grapheme) != WordClass::Space)
++                .map_or(text.len(), |(i, _)| at + i);
++            if delete && current.is_some_and(|kind| kind != WordClass::Space) {
++                text[at..next].find('\n').map_or(next, |line_end| at + line_end)
++            } else {
++                next
++            }
++        }
++        'e' => {
++            // Skip the current stop, then find the end of the next non-blank run.
++            forward.next();
++            let last = forward.find(|(_, grapheme)| class(grapheme) != WordClass::Space).map(|first| {
++                forward.take_while(|(_, grapheme)| class(grapheme) == class(first.1)).last().unwrap_or(first)
++            });
++            last.map_or_else(
++                || {
++                    at + if delete {
++                        tail.graphemes(true).next().filter(|g| !g.contains('\n')).map_or(0, str::len)
++                    } else {
++                        0
++                    }
++                },
++                |(i, grapheme)| at + i + if delete { grapheme.len() } else { 0 },
++            )
++        }
++        _ => unreachable!(),
++    };
++    let offset = prompt_input::offset_at(textarea, destination);
++    // A word boundary inside a mention or collapsed paste must not split the mark.
++    let offset = textarea.extmarks().into_iter().filter(|mark| mark.options.atomic).fold(offset, |offset, mark| {
++        if mark.start < offset && offset < mark.end {
++            if offset < cursor { mark.start } else { mark.end }
++        } else {
++            offset
++        }
++    });
++    if delete {
++        prompt_input::replace(textarea, cursor.min(offset), cursor.max(offset), "");
++    } else {
++        textarea.set_cursor_offset(offset);
++    }
++}
+diff --git a/packages/cli-rs/crates/tui/tests/all/prompt.rs b/packages/cli-rs/crates/tui/tests/all/prompt.rs
+index 537383e5..3b68aa7c 100644
+--- a/packages/cli-rs/crates/tui/tests/all/prompt.rs
++++ b/packages/cli-rs/crates/tui/tests/all/prompt.rs
+@@ -11,6 +11,7 @@ use opencode_api::transport::{BoxFuture, Request, Response, Transport};
+ use opencode_tui::dialogs::settings;
+ use opencode_tui::{Deps, Route};
+ use opentui::prelude::*;
++use opentui::testing::TestApp;
+ use serde_json::{Value, json};
+ 
+ type Seen = Arc<Mutex<Vec<(String, String, Value)>>>;
+@@ -489,6 +490,68 @@ fn ctrl_c_clears_then_exits_and_long_prompts_go_to_history() {
+     assert!(setup.app.app().is_quitting());
+ }
+ 
++#[test]
++fn vim_prompt_motions_and_deletes_are_opt_in() {
++    let app = TestApp::new(90, 24);
++    let tui = support::mount_empty(&app, support::decode(r#"{"prompt":{"vim":true}}"#), None);
++    let setup = Harness { app, tui };
++    setup.app.type_text("one two three");
++    setup.app.press("escape");
++    setup.app.type_text("bbdw");
++    assert_eq!(setup.text(), "one three");
++    setup.app.type_text("exhi!");
++    assert_eq!(setup.text(), "one th!re");
++
++    let default = Setup::new(session_route());
++    default.ready();
++    default.app.type_text("one two three");
++    default.app.press("escape");
++    default.app.type_text("bbdw");
++    assert_eq!(default.text(), "one two threebbdw");
++}
++
++#[test]
++fn vim_prompt_deletes_whole_graphemes_and_moves_between_rows() {
++    let app = TestApp::new(90, 24);
++    let tui = support::mount_empty(&app, support::decode(r#"{"prompt":{"vim":true}}"#), None);
++    let setup = Harness { app, tui };
++    setup.app.type_text("abc");
++    setup.app.press("shift+return");
++    setup.app.type_text("a界e\u{301}");
++    setup.app.press("escape");
++    setup.app.type_text("xkl");
++    assert_eq!(setup.text(), "abc\na界");
++    setup.app.type_text("jdd");
++    assert_eq!(setup.text(), "abc");
++}
++
++#[test]
++fn vim_prompt_yields_to_completion_dialogs_and_control_shortcuts() {
++    let app = TestApp::new(90, 24);
++    let tui = support::mount_empty(&app, support::decode(r#"{"prompt":{"vim":true}}"#), None);
++    let setup = Harness { app, tui };
++    setup.app.type_text("/help");
++    setup.wait_for("/help");
++    setup.app.press("escape");
++    setup.app.type_text("hjkl");
++    assert_eq!(setup.text(), "/helphjkl");
++    setup.app.press("ctrl+c");
++    setup.app.type_text("draft");
++    setup.app.press("escape");
++    setup.wait_for("NORMAL");
++
++    setup.app.press("ctrl+p");
++    assert!(setup.tui.dialogs.is_open());
++    setup.app.type_text("help");
++    assert_eq!(setup.text(), "draft");
++    setup.app.press("escape");
++    assert!(!setup.tui.dialogs.is_open());
++    setup.app.press("ctrl+c");
++    assert_eq!(setup.text(), "");
++    setup.app.press("ctrl+c");
++    assert!(setup.app.app().is_quitting());
++}
++
+ #[test]
+ fn drafts_survive_route_changes() {
+     let setup = Setup::new(session_route());
+diff --git a/packages/cli-rs/parity/deviations/native-vim-prompt.md b/packages/cli-rs/parity/deviations/native-vim-prompt.md
+new file mode 100644
+--- /dev/null
++++ b/packages/cli-rs/parity/deviations/native-vim-prompt.md
+@@ -0,0 +1,8 @@
++# Native Vim prompt editing
++
++Set `"prompt": { "vim": true }` in `cli.json` to enable Vim editing in the native full-screen prompt. The prompt
++starts in Insert mode. Press `Esc` for Normal mode and `i` to return to Insert mode. Normal mode supports `h`, `j`,
++`k`, `l`, `w`, `b`, `e`, `0`, `$`, `x`, `u`, `dd`, `dw`, `db`, `de`, `d$`, and `D`. Vertical motion follows wrapped rows.
++
++Dialogs, autocomplete, session interruption, and existing shortcuts keep their bindings. Shell mode and `mini`
++use their existing editing behavior. The TypeScript client ignores this native-only setting.

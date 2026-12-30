@@ -19,14 +19,19 @@ in
   # Rust TUI preview (`oc`); it bundles its own server and reads the same config.
   home.packages = [ (pkgs.callPackage ./opencode-native/package.nix { }) ];
 
-  # Set a default in OpenCode's writable client config without overriding /themes.
-  home.activation.opencodeTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    seedOpencodeTheme() (
+  # Keep the client config writable for /themes and other TUI settings.
+  home.activation.opencodeCli = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    seedOpencodeCli() (
       local cli="$1" source=/dev/null tmp
       local jq=${lib.getExe pkgs.jq}
+      local vimcode='vimcode@git+https://github.com/oribarilan/vimcode.git#v0.19.2'
 
       if [ -e "$cli" ]; then
-        if "$jq" -e '.theme.name != null' "$cli" >/dev/null; then
+        if "$jq" -e --arg vimcode "$vimcode" '
+          .theme.name != null
+          and .prompt.vim == true
+          and (any(.plugins[]?; (strings // .package) == $vimcode) | not)
+        ' "$cli" >/dev/null; then
           return
         fi
         source="$cli"
@@ -35,12 +40,17 @@ in
       mkdir -p "$(dirname "$cli")" || return
       tmp=$(mktemp "$cli.XXXXXX") || return
       trap 'rm -f -- "$tmp"' EXIT
-      "$jq" -s '(first // {})
+      "$jq" -s --arg vimcode "$vimcode" '(first // {})
         | ."$schema" //= "https://opencode.ai/v2/cli.json"
-        | .theme.name = "tokyonight"' "$source" > "$tmp" || return
+        | .theme.name //= "tokyonight"
+        | .prompt.vim = true
+        | if any(.plugins[]?; (strings // .package) == $vimcode) then
+            .plugins |= map(select((strings // .package) != $vimcode))
+          else .
+          end' "$source" > "$tmp" || return
       mv -f -- "$tmp" "$cli"
     )
-    run seedOpencodeTheme ${lib.escapeShellArg "${config.xdg.configHome}/opencode/cli.json"}
+    run seedOpencodeCli ${lib.escapeShellArg "${config.xdg.configHome}/opencode/cli.json"}
   '';
 
   programs.opencode = {
