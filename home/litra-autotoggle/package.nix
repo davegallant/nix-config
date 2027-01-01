@@ -3,12 +3,12 @@
   callPackage,
 }:
 let
-  version = "1.4.1";
+  version = "1.5.0";
 
   assets = {
     aarch64-darwin = {
       url = "https://github.com/timrogers/litra-autotoggle/releases/download/v${version}/litra-autotoggle_v${version}_darwin-aarch64";
-      hash = "sha256-0frPGIAzwdVCiXUumgY89zl1RWxhteKCUW0Sv9Odk6I=";
+      hash = "sha256-C68TDVOW6fT5EzBlHnNUkzutpRC9shz1GylvcDIYK0w=";
     };
   };
 in
