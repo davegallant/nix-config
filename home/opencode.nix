@@ -34,6 +34,7 @@ in
         if "$jq" -e --arg vimcode "$vimcode" '
           .theme.name != null
           and .prompt.vim == true
+          and .tabs.mode == "off"
           and (any(.plugins[]?; (strings // .package) == $vimcode) | not)
         ' "$cli" >/dev/null; then
           return
@@ -48,6 +49,7 @@ in
         | ."$schema" //= "https://opencode.ai/v2/cli.json"
         | .theme.name //= "tokyonight"
         | .prompt.vim = true
+        | .tabs.mode = "off"
         | if any(.plugins[]?; (strings // .package) == $vimcode) then
             .plugins |= map(select((strings // .package) != $vimcode))
           else .
