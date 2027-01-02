@@ -155,6 +155,7 @@ in
     anki
     bitwarden-desktop
     bitwarden-cli
+    unstable.chatgpt
     unstable.argocd
     (unstable.callPackage ../home/talosctl/package.nix { })
     pvectl.packages.${pkgs.stdenv.hostPlatform.system}.default
