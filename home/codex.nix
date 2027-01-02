@@ -43,7 +43,7 @@ let
   # and asks before stepping outside it; network stays on for builds and gh.
   onKratos = hostname == "kratos";
   defaults = {
-    model = "gpt-6-luna";
+    model = if onKratos then "gpt-6-luna" else "gpt-6.1-terra";
     model_reasoning_effort = "medium";
     sandbox_mode = if onKratos then "workspace-write" else "danger-full-access";
     approval_policy = "on-request";
